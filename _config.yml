@@ -1,0 +1,7 @@
+title: "Yuk! | Journal"
+url: "https://okamKTM.github.io"
+baseurl: ""
+markdown: kramdown
+permalink: /journal/:title/
+timezone: Asia/Tokyo
+exclude: [README.md]

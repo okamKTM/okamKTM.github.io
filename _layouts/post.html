@@ -1,0 +1,4 @@
+---
+layout: default
+---
+<article class="prose page"><p>{{ page.date | date: '%Y.%m.%d' }}</p><h1>{{ page.title | escape }}</h1>{% if page.book_title %}<p>『{{ page.book_title | escape }}』 {{ page.book_author | escape }}</p>{% endif %}{% if page.spoilers %}<aside>この記事にはネタバレが含まれます。</aside>{% endif %}{{ content }}</article>
