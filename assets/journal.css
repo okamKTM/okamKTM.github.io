@@ -38,3 +38,31 @@ h1,h2,h3{font-family:"Hiragino Mincho ProN","Yu Mincho",Georgia,serif;font-weigh
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:32px 0}
 @media(max-width:700px){.site-header{flex-direction:row;align-items:center;flex-wrap:wrap}.hero{padding:48px 0;min-height:352px}.hero::after{right:8px;top:32px;width:48px;height:80px}.hero h1{font-size:36px}.lead{font-size:16px}.post-grid{gap:16px}.page{padding:48px 0}nav{gap:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Decorative generated photograph; content and articles remain separate. */
+.hero.botanical-hero{background-color:#e9e1d4;background-image:linear-gradient(90deg,rgba(244,241,232,.98) 0%,rgba(244,241,232,.93) 28%,rgba(244,241,232,.75) 44%,rgba(244,241,232,.08) 69%,transparent 100%),url('/assets/botanical-hero.webp');background-position:center,center 54%;background-size:cover;background-repeat:no-repeat;min-height:clamp(440px,48vw,592px);padding:64px 48px;overflow:hidden;border:0;margin:24px 0 48px}
+.botanical-hero::after{content:none}
+.hero-copy{max-width:54%;position:relative}
+.botanical-hero h1{font-size:clamp(36px,4.6vw,56px);line-height:1.55;letter-spacing:0}
+.botanical-hero .lead{color:#464b40;max-width:30em;line-height:1.9;margin-bottom:0}
+.botanical-hero .eyebrow{color:#75402b}
+.home-categories{gap:32px;margin-bottom:32px}
+.home-categories .post-card{min-height:144px;padding:24px 0}
+.home-categories .post-card:hover h2{text-decoration:underline;text-underline-offset:6px}
+.section-intro{background-color:#e9e1d4;background-image:linear-gradient(90deg,rgba(244,241,232,.99) 0%,rgba(244,241,232,.94) 35%,rgba(244,241,232,.80) 51%,transparent 82%),url('/assets/botanical-hero.webp');background-position:center,right 42%;background-size:cover;background-repeat:no-repeat;padding:48px 40px;margin-bottom:40px;min-height:240px;display:flex;flex-direction:column;justify-content:center}
+.section-intro h1{font-size:clamp(36px,5vw,52px);line-height:1.45;letter-spacing:0;margin:0;max-width:75%}
+.section-intro .lead{max-width:58%;margin:16px 0 0;color:#464b40}
+.page:has(>.section-intro){padding-top:24px}
+@media(max-width:700px){
+  .hero.botanical-hero{background:#eee7da;padding:32px 24px 0;min-height:0;margin-top:24px;margin-bottom:32px}
+  .hero-copy{max-width:none}
+  .botanical-hero h1{font-size:clamp(28px,8vw,38px);line-height:1.55}
+  .botanical-hero .lead{font-size:16px;line-height:1.8}
+  .hero.botanical-hero::after{content:"";display:block;position:static;width:calc(100% + 48px);height:clamp(190px,62vw,280px);margin:16px -24px 0;background-image:linear-gradient(180deg,#eee7da 0%,rgba(238,231,218,0) 27%),url('/assets/botanical-hero.webp');background-size:cover,cover;background-position:center,70% 60%;border:0;border-radius:0;transform:none;opacity:1}
+  .home-categories{gap:8px}
+  .home-categories .post-card{min-height:112px;padding:16px 0}
+  .home-categories .post-card h2{margin:8px 0}
+  .section-intro{min-height:208px;padding:24px;background-image:linear-gradient(90deg,rgba(244,241,232,.99) 0%,rgba(244,241,232,.94) 44%,rgba(244,241,232,.67) 72%,rgba(244,241,232,.2) 100%),url('/assets/botanical-hero.webp');background-position:center,70% center;margin-bottom:24px}
+  .section-intro h1{font-size:32px;max-width:100%}
+  .section-intro .lead{font-size:16px;max-width:80%}
+}

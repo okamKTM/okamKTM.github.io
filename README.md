@@ -23,3 +23,5 @@ categories: [reading]
 トップの新着とカテゴリページには投稿が自動表示されます。既存のBali紹介はtravelページに残しています。
 
 GitHub PagesはmainブランチのルートからJekyllでビルドする設定を使用します。既存の外部ビルド設定がある場合は調整してください。
+
+`assets/botanical-hero.webp` はサイト装飾用に生成した植物のイメージです。実際の旅行写真や撮影記録には含めません。
