@@ -1,5 +1,74 @@
 ---
 layout: default
-title: 日々の記録
+title: 好きな景色と、心に残ったもの
 ---
-<section class="hero botanical-hero"><div class="hero-copy"><p class="eyebrow">YUK!'S JOURNAL</p><h1>読書と旅行、<br>ときどき写真。</h1><p class="lead">読んだ本や旅行の記録、撮った写真をまとめています。</p></div></section><section class="post-grid home-categories" aria-label="カテゴリ"><a class="post-card" href="/reading/"><p>READING</p><h2>読書</h2><span>読んだ本の感想。</span></a><a class="post-card travel-post" href="/travel/"><p>TRAVEL</p><h2>旅行</h2><span>行った場所や旅の記録。</span></a><a class="post-card" href="/photos/"><p>PHOTOGRAPHY</p><h2>写真</h2><span>撮った写真をまとめています。</span></a></section><section class="journal"><h2>新しい記録</h2>{% for post in site.posts limit:6 %}<article class="entry"><p>{{ post.date | date: '%Y.%m.%d' }}</p><h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3></article>{% else %}<p class="note">記事はこれから少しずつ追加していきます。</p>{% endfor %}</section>
+<style>
+/* トップページ専用。文章やリンクはこのファイル内で編集できます。 */
+.home{--home-ink:#254743;--home-muted:#526d68;--home-line:#c8ddda;color:var(--home-ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+.home *{box-sizing:border-box}
+.home-hero{display:grid;grid-template-columns:1fr 1.08fr;min-height:500px;background:#e5f1e9;margin:26px 0 0;overflow:hidden}
+.home-intro{padding:clamp(32px,6vw,80px);display:flex;flex-direction:column;justify-content:center}
+.home-kicker,.home-label{font-family:Georgia,serif;letter-spacing:.15em;font-size:.76rem;color:#507b73}
+.home h1,.home h2,.home h3{font-family:"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,sans-serif;letter-spacing:.04em}
+.home h1{font-size:clamp(2rem,3.7vw,3.4rem);line-height:1.55;margin:1rem 0 1.5rem;font-weight:600}
+.home-intro p:last-of-type{font-size:.97rem;line-height:2.1;margin:0;color:var(--home-muted)}
+.home-visual{min-height:420px;overflow:hidden;background:#c7dcd7}
+.home-visual img{width:100%;height:100%;display:block;object-fit:cover;animation:home-appear 1s ease both}
+.home-caption{margin:8px 0 0;text-align:right;color:#718b85;font-size:.72rem}
+.home-section{padding:80px 0 14px}
+.home-section-header{display:flex;justify-content:space-between;align-items:end;gap:20px;border-bottom:1px solid var(--home-line);padding-bottom:20px}
+.home-section-header h2{font-size:clamp(1.4rem,2.5vw,2rem);margin:4px 0 0;font-weight:600}
+.home-section-header p{margin:0}
+.home-note{color:var(--home-muted);font-size:.94rem;line-height:1.9}
+.home-entries{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding-top:28px}
+.home-entry{border-top:1px solid var(--home-line);padding:22px 0}
+.home-entry time{font-size:.78rem;color:var(--home-muted)}
+.home-entry h3{font-size:1.14rem;line-height:1.7}
+.home-entry a{color:inherit;text-decoration:none}
+.home-entry a:hover{text-decoration:underline;text-underline-offset:5px}
+.home-topics{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:28px}
+.home-topic{display:block;text-decoration:none;color:var(--home-ink);background:#e8f3ed;padding:28px;min-height:205px;transition:transform .25s ease,background-color .25s ease}
+.home-topic:nth-child(2){background:#e5f0f2}.home-topic:nth-child(3){background:#eef4ed}
+.home-topic:hover{color:var(--home-ink);transform:translateY(-4px);background:#dbece7}
+.home-topic h3{font-size:1.34rem;margin:16px 0 8px}
+.home-topic p{font-size:.9rem;color:var(--home-muted);line-height:1.8;margin:0}
+.home-topic .home-arrow{display:block;margin-top:20px;font-size:1.2rem}
+.home-end{padding:80px 0 90px;text-align:center;color:var(--home-muted);font-size:.92rem;line-height:2}
+@keyframes home-appear{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
+@media(max-width:700px){.home-hero{grid-template-columns:1fr;margin-top:20px}.home-intro{padding:38px 26px}.home h1{font-size:clamp(1.8rem,8vw,2.5rem)}.home-visual{min-height:245px;height:60vw;max-height:360px}.home-section{padding-top:58px}.home-section-header{align-items:start;flex-direction:column;gap:4px}.home-entries,.home-topics{grid-template-columns:1fr;gap:12px}.home-topic{min-height:0;padding:22px 24px}.home-end{padding:62px 0}}
+@media(prefers-reduced-motion:reduce){.home-visual img{animation:none}.home-topic{transition:none}}
+</style>
+<div class="home">
+  <section class="home-hero" aria-labelledby="home-title">
+    <div class="home-intro">
+      <p class="home-kicker">YUK! JOURNAL</p>
+      <h1 id="home-title">好きな景色と、<br>心に残ったもの。</h1>
+      <p>写真、本、旅先で出会ったこと。<br>誰かに話したくなった瞬間を、ここに。</p>
+    </div>
+    <div class="home-visual"><img src="{{ '/assets/botanical-hero.webp' | relative_url }}" alt="" fetchpriority="high"></div>
+  </section>
+  <p class="home-caption">Illustration for Yuk! Journal</p>
+
+  <section class="home-section" aria-labelledby="recent-title">
+    <div class="home-section-header"><div><p class="home-label">RECENT STORIES</p><h2 id="recent-title">最近のストーリー</h2></div><p class="home-note">出会ったものを、少しずつ。</p></div>
+    {% if site.posts.size > 0 %}
+    <div class="home-entries">
+      {% for post in site.posts limit:6 %}
+      <article class="home-entry"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%Y.%m.%d' }}</time><h3><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3><p class="home-note">{{ post.excerpt | strip_html | truncate: 80 | escape }}</p></article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="home-note">これから、写真や言葉と一緒にストーリーを届けます。</p>
+    {% endif %}
+  </section>
+
+  <section class="home-section" aria-labelledby="topics-title">
+    <div class="home-section-header"><div><p class="home-label">EXPLORE</p><h2 id="topics-title">好きなものを、たどる</h2></div><p class="home-note">気になるところから、どうぞ。</p></div>
+    <div class="home-topics">
+      <a class="home-topic" href="{{ '/travel/' | relative_url }}"><span class="home-label">TRAVEL</span><h3>旅と場所</h3><p>訪れた場所や、旅先で見つけた景色。</p><span class="home-arrow" aria-hidden="true">↗</span></a>
+      <a class="home-topic" href="{{ '/reading/' | relative_url }}"><span class="home-label">BOOKS</span><h3>本のこと</h3><p>読んでよかった本と、心に残ったこと。</p><span class="home-arrow" aria-hidden="true">↗</span></a>
+      <a class="home-topic" href="{{ '/photos/' | relative_url }}"><span class="home-label">PHOTOGRAPHY</span><h3>写真と日々</h3><p>ふと残したくなった、日常のひとこま。</p><span class="home-arrow" aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <p class="home-end">気になるものが、ひとつでも見つかりますように。</p>
+</div>
