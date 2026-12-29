@@ -2,7 +2,7 @@
 
 読書・旅行・写真をMarkdownで追加する個人サイト。
 
-https://okamKTM.github.io
+https://ukithub.github.io
 
 ## 記事の追加
 
