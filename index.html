@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="旅先の景色を地図と時間でたどる、小さな旅のアルバム。">
-<title>旅のあとさき | Yuk!</title>
+<meta name="description" content="旅行先と写真を地図や年ごとにまとめた記録。">
+<title>旅行記録 | Yuk!</title>
 <link rel="preconnect" href="https://unpkg.com">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -37,19 +37,19 @@ body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><span class="top-note">A LITTLE ATLAS OF MEMORIES</span></header>
+<header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><span class="top-note">TRAVEL RECORDS</span></header>
 <main>
-<section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅のあとさき。</h1><p>行った場所、出会った景色。<br>写真と一緒に、旅の記憶をたどろう。</p></div><div class="demo">このページはお試し版です。場所・年代・写真はすべて仮のサンプルです。</div></section>
+<section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅行記録</h1><p>訪れた場所と写真を記録しています。</p></div><div class="demo">このページはお試し版です。場所・年代・写真はすべて仮のサンプルです。</div></section>
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
-<div class="map-head"><div><h2 id="map-title">地図から、旅を探す</h2><p>写真を押すと、その場所の記録が開きます。</p></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button></div></div>
-<div class="map-area"><div id="map" aria-label="旅先の地図"></div><div class="map-hint">地図を動かす・拡大する ／ 写真を押す</div><div class="map-error" id="map-error">地図を読み込めませんでした。下の「旅のかけら」から記録を選べます。</div></div>
-<div class="timeline"><div class="timeline-top"><span class="timeline-title">時間をたどる <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
+<div class="map-head"><div><h2 id="map-title">地図から探す</h2><p>写真を押すと、その場所の記録が開きます。</p></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button></div></div>
+<div class="map-area"><div id="map" aria-label="旅先の地図"></div><div class="map-hint">地図を動かす・拡大する ／ 写真を押す</div><div class="map-error" id="map-error">地図を読み込めませんでした。下の「旅行先一覧」から記録を選べます。</div></div>
+<div class="timeline"><div class="timeline-top"><span class="timeline-title">年ごとに見る <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
 <label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="2024" max="2026" value="2026" step="1" aria-valuetext="2026年">
 <div class="years"><span>2024</span><span>2025</span><span>2026</span></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button><button type="button" class="year-btn" data-year="2024" aria-pressed="false">2024</button><button type="button" class="year-btn" data-year="2025" aria-pressed="false">2025</button><button type="button" class="year-btn" data-year="2026" aria-pressed="false">2026</button></div></div>
 </section>
-<section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><div class="eyebrow">TRAVEL NOTES</div><h2 id="stories-title">旅のかけら</h2><p>気になる一枚を選ぶと、地図の場所へ。</p></div><p>すべてサンプル</p></div><div class="cards" id="cards"></div></section>
-<footer class="foot"><span>Yuk! travel notes.　旅の記憶を、少しずつ。</span><a href="https://github.com/uKitHub">GitHub プロフィール</a></footer>
+<section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><div class="eyebrow">TRAVEL NOTES</div><h2 id="stories-title">旅行先一覧</h2><p>写真を選ぶと地図上の場所を表示します。</p></div><p>すべてサンプル</p></div><div class="cards" id="cards"></div></section>
+<footer class="foot"><span>Yuk! travel notes.</span><a href="https://github.com/uKitHub">GitHub プロフィール</a></footer>
 </div></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
