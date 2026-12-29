@@ -12,13 +12,27 @@ html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--in
 .top{display:flex;justify-content:space-between;align-items:center;max-width:1420px;margin:auto;padding:22px 5%;gap:20px}.brand{text-decoration:none;font:italic 700 1.35rem Georgia,serif;letter-spacing:.02em}.brand span{color:#71a79c}.top-note{font-size:.75rem;color:var(--soft);letter-spacing:.08em}
 .intro{max-width:1420px;margin:0 auto;padding:36px 5% 34px;display:flex;justify-content:space-between;gap:24px;align-items:end}.eyebrow{color:#739b90;letter-spacing:.18em;font:700 .72rem Georgia,serif}.intro h1{font-size:clamp(2rem,4.2vw,3.7rem);letter-spacing:.04em;line-height:1.4;margin:10px 0}.intro p{color:var(--soft);margin:0;font-size:.92rem}.demo{border:1px solid #d2e5db;background:#eef7f0;padding:10px 15px;border-radius:9px;font-size:.75rem;color:#52796d;max-width:330px}
 .wrap{max-width:1420px;margin:0 auto;padding:0 5% 70px}.map-shell{background:white;border:1px solid #dbe8e3;border-radius:18px;overflow:hidden;box-shadow:0 16px 48px rgba(43,91,78,.08)}.map-head{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;gap:12px}.map-head h2{font-size:.95rem;margin:0}.map-head p{font-size:.75rem;color:var(--soft);margin:0}.map-actions{display:flex;gap:8px}.small-btn,.year-btn{border:1px solid #d4e6de;background:#fff;color:#456a62;border-radius:30px;padding:7px 13px;font-size:.75rem}.small-btn:hover,.year-btn:hover,.year-btn.active{background:#d9eee5;border-color:#a8cfc1}.small-btn:focus-visible,.year-btn:focus-visible,.trip:focus-visible{outline:3px solid #4e9183;outline-offset:3px}
-.map-area{position:relative;background:#d8eaeb}#map{height:clamp(430px,53vw,650px);z-index:0;background:#d8eaeb}.map-hint{position:absolute;z-index:500;left:18px;bottom:22px;background:rgba(255,255,255,.91);border-radius:30px;padding:7px 14px;color:#55736d;font-size:.72rem;box-shadow:0 3px 12px #25474318;pointer-events:none}.map-error{display:none;padding:30px;background:#eef6f2;color:#476b64}
+.map-area{position:relative;background:#d8eaeb}#map{height:clamp(387px,47.7vw,585px);z-index:0;background:#d8eaeb}.map-hint{position:absolute;z-index:500;left:18px;bottom:22px;background:rgba(255,255,255,.91);border-radius:30px;padding:7px 14px;color:#55736d;font-size:.72rem;box-shadow:0 3px 12px #25474318;pointer-events:none}.map-error{display:none;padding:30px;background:#eef6f2;color:#476b64}
 .photo-pin{background:none;border:0}.photo-pin-inner{position:relative;width:66px;height:70px;background:#fff;padding:4px 4px 11px;border-radius:4px;box-shadow:0 3px 12px #2c555255;transform:rotate(-4deg);transition:transform .2s}.photo-pin-inner:after{content:"";position:absolute;left:28px;bottom:-6px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid white}.photo-pin-inner img{width:100%;height:100%;object-fit:cover;display:block;background:#c8dfd5}.photo-pin:hover .photo-pin-inner,.photo-pin:focus .photo-pin-inner{transform:rotate(0) scale(1.12)}
 .leaflet-popup-content-wrapper{border-radius:12px}.leaflet-popup-content{margin:12px;width:220px!important}.popup-img{display:block;width:100%;height:125px;object-fit:cover;border-radius:7px;background:#c8dfd5}.popup-title{font-weight:700;margin:9px 0 2px;font-size:1rem}.popup-meta{font-size:.75rem;color:#68837a;margin:0}.popup-note{font-size:.8rem;color:#526d67;margin:6px 0 0}
 .timeline{padding:23px 26px 25px}.timeline-top{display:flex;justify-content:space-between;gap:15px;align-items:center}.timeline-title{font-size:.8rem;color:var(--soft)}.current-year{font:italic 1.8rem Georgia,serif;color:#416f63}.year-range{width:100%;accent-color:#76b3a2;margin:14px 0 5px}.years{display:flex;justify-content:space-between;color:#7b938d;font-size:.76rem}.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}.filter-label{font-size:.75rem;color:var(--soft);margin-right:3px}
 .stories{padding:65px 0 0}.stories-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:24px}.stories h2{font-size:1.55rem;margin:5px 0}.stories p{margin:0;color:var(--soft);font-size:.82rem}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.trip{padding:0;background:white;border:1px solid #e1ece5;border-radius:10px;overflow:hidden;text-align:left;color:var(--ink);transition:transform .2s,box-shadow .2s}.trip:hover{transform:translateY(-4px);box-shadow:0 12px 24px #38685b1a}.trip img{width:100%;height:150px;object-fit:cover;display:block;background:#d9eae0}.trip-body{padding:14px 16px 18px}.trip-meta{color:#76948a;font-size:.72rem}.trip h3{font-size:.98rem;margin:4px 0}.trip .trip-desc{font-size:.75rem;color:#708981}.empty{grid-column:1/-1;padding:25px;color:var(--soft)}.foot{border-top:1px solid #e1ebe4;margin-top:70px;padding-top:22px;color:#88a099;font-size:.75rem;display:flex;justify-content:space-between;gap:10px}
 @media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.intro{align-items:start;flex-direction:column}.demo{max-width:none}.top-note{display:none}}
-@media(max-width:520px){.top{padding:17px 5%}.intro{padding:25px 5%}.intro h1{font-size:2rem}.map-head{padding:15px;align-items:start;flex-direction:column}#map{height:440px}.timeline{padding:18px}.map-hint{bottom:25px;font-size:.65rem}.cards{gap:10px}.trip img{height:110px}.trip-body{padding:10px}.foot{flex-direction:column}.photo-pin-inner{transform:scale(.85)}}
+@media(max-width:520px){.top{padding:17px 5%}.intro{padding:25px 5%}.intro h1{font-size:2rem}.map-head{padding:15px;align-items:start;flex-direction:column}#map{height:396px}.timeline{padding:18px}.map-hint{bottom:25px;font-size:.65rem}.cards{gap:10px}.trip img{height:110px}.trip-body{padding:10px}.foot{flex-direction:column}.photo-pin-inner{transform:scale(.85)}}
+/* 落ち着いた色合いと写真の余白 */
+:root{--ink:#263f41;--soft:#627975;--green:#456f69;--paper:#f2f5f3;--line:#d3e0dc;--blue:#dbe8ea}
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+.intro h1,.stories h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500;letter-spacing:.08em}
+.brand{font-weight:400}.brand span{color:#70958f}.eyebrow{color:#678981}
+.demo{background:#e8f0ed;border-color:#d5e2dd;color:#536d68;border-radius:3px}
+.map-shell{border-radius:5px;box-shadow:0 12px 36px rgba(42,65,64,.06)}
+.small-btn,.year-btn{border-radius:4px;color:#496963}.small-btn:hover,.year-btn:hover,.year-btn.active{background:#dcebe6;border-color:#a8c2ba}
+.photo-pin-inner{transform:rotate(-2deg);border-radius:2px}
+.trip{border-radius:3px}.trip-photos{display:grid;grid-template-columns:2fr 1fr 1fr;gap:2px;height:150px;background:#d7e4e0}.trip .trip-photos img{width:100%;height:100%;min-width:0;object-fit:cover}
+.popup-gallery{display:flex;align-items:center;justify-content:space-between;margin:7px 0;gap:8px}
+.popup-gallery button{border:1px solid #c7d9d3;background:white;border-radius:3px;padding:3px 10px;color:#355e58;cursor:pointer}
+.popup-gallery button:focus-visible{outline:2px solid #427c70;outline-offset:2px}.popup-gallery span{font-size:.75rem;color:#526d67}
+@media(max-width:520px){.trip-photos{height:110px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -65,6 +79,8 @@ const trips=[
  {year:2026,place:'シンガポール',region:'シンガポール',lat:1.29,lng:103.85,img:images.city},
  {year:2026,place:'ニューヨーク',region:'アメリカ',lat:40.71,lng:-74.01,img:images.sunset}
 ];
+/* 各旅行の写真は photos に複数追加できます。現在は風景写真のサンプルです。 */
+trips.forEach((trip,index)=>{const extra=[images.nature,images.japan,images.mountain,images.sea,images.forest,images.sunset,images.city,images.europe];trip.photos=[trip.img,extra[(index+2)%extra.length],extra[(index+5)%extra.length]]});
 const mapEl=document.getElementById('map'),cards=document.getElementById('cards'),range=document.getElementById('year-range'),label=document.getElementById('year-label'),count=document.getElementById('count'),buttons=[...document.querySelectorAll('.year-btn')];
 let map=null,markers=[],selected='all';
 if(window.L){
@@ -81,18 +97,27 @@ function update(year){
  if(map){markers.forEach(m=>m&&map.removeLayer(m));markers=[];map.closePopup()}
  visible.forEach(t=>{
    const card=document.createElement('button');card.type='button';card.className='trip';card.setAttribute('aria-label',t.place+'のサンプル記録を地図で見る');
-   const pic=document.createElement('img');pic.src=t.img;pic.alt='';pic.loading='lazy';
+   const strip=document.createElement('div');strip.className='trip-photos';t.photos.slice(0,3).forEach(src=>{const pic=document.createElement('img');pic.src=src;pic.alt='';pic.loading='lazy';strip.append(pic)});
    const body=document.createElement('div');body.className='trip-body';
    const meta=document.createElement('div');meta.className='trip-meta';meta.textContent=t.year+' · '+t.region+' / サンプル';
    const title=document.createElement('h3');title.textContent=t.place;
-   const desc=document.createElement('div');desc.className='trip-desc';desc.textContent='写真と旅の記録を、ここに。';
-   body.append(meta,title,desc);card.append(pic,body);card.onclick=()=>focusTrip(t.index);cards.append(card);
+   const desc=document.createElement('div');desc.className='trip-desc';desc.textContent='サンプル写真 '+t.photos.length+'枚 · 地図で見る';
+   body.append(meta,title,desc);card.append(strip,body);card.onclick=()=>focusTrip(t.index);cards.append(card);
    if(map){const icon=L.divIcon({className:'photo-pin',html:'<div class="photo-pin-inner"><img src="'+t.img+'" alt=""></div>',iconSize:[66,70],iconAnchor:[33,76],popupAnchor:[0,-76]});
    const marker=L.marker([t.lat,t.lng],{icon,title:t.place+'（サンプル）',alt:t.place+'のサンプル記録'}).addTo(map);
    const popup=document.createElement('div');const pi=document.createElement('img');pi.className='popup-img';pi.src=t.img;pi.alt='サンプルの風景写真';
+   let photoIndex=0;
+   const gallery=document.createElement('div');gallery.className='popup-gallery';
+   const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','前の写真');
+   const photoCount=document.createElement('span');photoCount.setAttribute('aria-live','polite');
+   const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','次の写真');
+   function showPhoto(){pi.src=t.photos[photoIndex];pi.alt=t.place+'のサンプル写真 '+(photoIndex+1);photoCount.textContent=(photoIndex+1)+' / '+t.photos.length}
+   prev.onclick=()=>{photoIndex=(photoIndex-1+t.photos.length)%t.photos.length;showPhoto()};
+   next.onclick=()=>{photoIndex=(photoIndex+1)%t.photos.length;showPhoto()};
+   gallery.append(prev,photoCount,next);showPhoto();
    const pt=document.createElement('div');pt.className='popup-title';pt.textContent=t.place;
    const pm=document.createElement('p');pm.className='popup-meta';pm.textContent=t.year+' · '+t.region+' / サンプル';
-   const pn=document.createElement('p');pn.className='popup-note';pn.textContent='写真や旅のエピソードを、ここに追加できます。';popup.append(pi,pt,pm,pn);marker.bindPopup(popup);markers[t.index]=marker}
+   const pn=document.createElement('p');pn.className='popup-note';pn.textContent='写真や旅のエピソードを、ここに追加できます。';popup.append(pi,gallery,pt,pm,pn);marker.bindPopup(popup);markers[t.index]=marker}
  });
 }
 buttons.forEach(b=>b.addEventListener('click',()=>update(b.dataset.year)));
