@@ -69,7 +69,7 @@ const mapEl=document.getElementById('map'),cards=document.getElementById('cards'
 let map=null,markers=[],selected='all';
 if(window.L){
  map=L.map('map',{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([33,115],3);
- L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 }else{mapEl.style.display='none';document.getElementById('map-error').style.display='block'}
 function focusTrip(index){const t=trips[index],m=markers[index];if(map&&m){map.flyTo([t.lat,t.lng],Math.max(map.getZoom(),6),{duration:.8});m.openPopup();mapEl.scrollIntoView({behavior:'smooth',block:'center'})}}
 function update(year){
