@@ -61,7 +61,7 @@ body{background:var(--paper)}
 <body>
 <header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><span class="top-note">TRAVEL RECORDS</span></header>
 <main>
-<section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅行記録</h1><p>訪れた場所と写真を記録しています。</p></div><div class="demo">このページはお試し版です。場所・年代・写真はすべて仮のサンプルです。</div></section>
+<section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅行記録</h1><p>訪れた場所と写真を記録しています。</p></div><div class="demo">大阪・万博以外の場所・年代・写真は仮のサンプルです。</div></section>
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
 <div class="map-head"><div><h2 id="map-title">地図から探す</h2><p>写真を押すと、その場所の記録が開きます。</p></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button></div></div>
@@ -70,7 +70,7 @@ body{background:var(--paper)}
 <label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="2024" max="2026" value="2026" step="1" aria-valuetext="2026年">
 <div class="years"><span>2024</span><span>2025</span><span>2026</span></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button><button type="button" class="year-btn" data-year="2024" aria-pressed="false">2024</button><button type="button" class="year-btn" data-year="2025" aria-pressed="false">2025</button><button type="button" class="year-btn" data-year="2026" aria-pressed="false">2026</button></div></div>
 </section>
-<section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><div class="eyebrow">TRAVEL NOTES</div><h2 id="stories-title">旅行先一覧</h2><p>写真を選ぶと地図上の場所を表示します。</p></div><p>すべてサンプル</p></div><div class="cards" id="cards"></div></section>
+<section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><div class="eyebrow">TRAVEL NOTES</div><h2 id="stories-title">旅行先一覧</h2><p>写真を選ぶと地図上の場所を表示します。</p></div><p>一部サンプル</p></div><div class="cards" id="cards"></div></section>
 <footer class="foot"><span>Yuk! travel notes.</span><a href="https://github.com/uKitHub">GitHub プロフィール</a></footer>
 </div></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -91,6 +91,7 @@ const trips=[
  {year:2024,place:'京都',region:'日本',lat:35.01,lng:135.77,img:images.japan},
  {year:2024,place:'金沢',region:'日本',lat:36.56,lng:136.65,img:images.city},
  {year:2024,place:'パリ',region:'フランス',lat:48.86,lng:2.35,img:images.europe},
+ {year:2025,place:'大阪・万博',region:'日本',lat:34.69,lng:135.50,img:'assets/expo-2025/expo-01.jpg',photos:['assets/expo-2025/expo-01.jpg','assets/expo-2025/expo-02.jpg','assets/expo-2025/expo-03.jpg'],sample:false},
  {year:2025,place:'日光',region:'日本',lat:36.75,lng:139.60,img:images.forest},
  {year:2025,place:'大分',region:'日本',lat:33.24,lng:131.61,img:images.mountain},
  {year:2025,place:'鎌倉',region:'日本',lat:35.32,lng:139.55,img:images.sea},
@@ -102,7 +103,7 @@ const trips=[
  {year:2026,place:'ニューヨーク',region:'アメリカ',lat:40.71,lng:-74.01,img:images.sunset}
 ];
 /* 各旅行の写真は photos に複数追加できます。現在は風景写真のサンプルです。 */
-trips.forEach((trip,index)=>{const extra=[images.nature,images.japan,images.mountain,images.sea,images.forest,images.sunset,images.city,images.europe];trip.photos=[trip.img,extra[(index+2)%extra.length],extra[(index+5)%extra.length]]});
+trips.forEach((trip,index)=>{const extra=[images.nature,images.japan,images.mountain,images.sea,images.forest,images.sunset,images.city,images.europe];trip.photos=trip.photos||[trip.img,extra[(index+2)%extra.length],extra[(index+5)%extra.length]]});
 const mapEl=document.getElementById('map'),cards=document.getElementById('cards'),range=document.getElementById('year-range'),label=document.getElementById('year-label'),count=document.getElementById('count'),buttons=[...document.querySelectorAll('.year-btn')];
 let map=null,markers=[],selected='all';
 if(window.L){
@@ -118,28 +119,28 @@ function update(year){
  count.textContent=' · '+visible.length+'か所';cards.replaceChildren();
  if(map){markers.forEach(m=>m&&map.removeLayer(m));markers=[];map.closePopup()}
  visible.forEach(t=>{
-   const card=document.createElement('button');card.type='button';card.className='trip';card.setAttribute('aria-label',t.place+'のサンプル記録を地図で見る');
+   const card=document.createElement('button');card.type='button';card.className='trip';card.setAttribute('aria-label',t.place+(t.sample===false?'':'のサンプル')+'の記録を地図で見る');
    const strip=document.createElement('div');strip.className='trip-photos';t.photos.slice(0,3).forEach(src=>{const pic=document.createElement('img');pic.src=src;pic.alt='';pic.loading='lazy';strip.append(pic)});
    const body=document.createElement('div');body.className='trip-body';
-   const meta=document.createElement('div');meta.className='trip-meta';meta.textContent=t.year+' · '+t.region+' / サンプル';
+   const meta=document.createElement('div');meta.className='trip-meta';meta.textContent=t.year+' · '+t.region+(t.sample===false?'':' / サンプル');
    const title=document.createElement('h3');title.textContent=t.place;
-   const desc=document.createElement('div');desc.className='trip-desc';desc.textContent='サンプル写真 '+t.photos.length+'枚 · 地図で見る';
+   const desc=document.createElement('div');desc.className='trip-desc';desc.textContent=(t.sample===false?'写真 ':'サンプル写真 ')+t.photos.length+'枚 · 地図で見る';
    body.append(meta,title,desc);card.append(strip,body);card.onclick=()=>focusTrip(t.index);cards.append(card);
    if(map){const icon=L.divIcon({className:'photo-pin',html:'<div class="photo-pin-inner"><img src="'+t.img+'" alt=""></div>',iconSize:[66,70],iconAnchor:[33,76],popupAnchor:[0,-76]});
-   const marker=L.marker([t.lat,t.lng],{icon,title:t.place+'（サンプル）',alt:t.place+'のサンプル記録'}).addTo(map);
+   const marker=L.marker([t.lat,t.lng],{icon,title:t.place+(t.sample===false?'':'（サンプル）'),alt:t.place+(t.sample===false?'':'のサンプル')+'の記録'}).addTo(map);
    const popup=document.createElement('div');const pi=document.createElement('img');pi.className='popup-img';pi.src=t.img;pi.alt='サンプルの風景写真';
    let photoIndex=0;
    const gallery=document.createElement('div');gallery.className='popup-gallery';
    const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','前の写真');
    const photoCount=document.createElement('span');photoCount.setAttribute('aria-live','polite');
    const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','次の写真');
-   function showPhoto(){pi.src=t.photos[photoIndex];pi.alt=t.place+'のサンプル写真 '+(photoIndex+1);photoCount.textContent=(photoIndex+1)+' / '+t.photos.length}
+   function showPhoto(){pi.src=t.photos[photoIndex];pi.alt=t.place+(t.sample===false?'の写真 ':'のサンプル写真 ')+(photoIndex+1);photoCount.textContent=(photoIndex+1)+' / '+t.photos.length}
    prev.onclick=()=>{photoIndex=(photoIndex-1+t.photos.length)%t.photos.length;showPhoto()};
    next.onclick=()=>{photoIndex=(photoIndex+1)%t.photos.length;showPhoto()};
    gallery.append(prev,photoCount,next);showPhoto();
    const pt=document.createElement('div');pt.className='popup-title';pt.textContent=t.place;
-   const pm=document.createElement('p');pm.className='popup-meta';pm.textContent=t.year+' · '+t.region+' / サンプル';
-   const pn=document.createElement('p');pn.className='popup-note';pn.textContent='写真や旅のエピソードを、ここに追加できます。';popup.append(pi,gallery,pt,pm,pn);marker.bindPopup(popup);markers[t.index]=marker}
+   const pm=document.createElement('p');pm.className='popup-meta';pm.textContent=t.year+' · '+t.region+(t.sample===false?'':' / サンプル');
+   const pn=document.createElement('p');pn.className='popup-note';pn.textContent=t.sample===false?'大阪・関西万博の写真。':'写真や旅のエピソードを、ここに追加できます。';popup.append(pi,gallery,pt,pm,pn);marker.bindPopup(popup);markers[t.index]=marker}
  });
 }
 buttons.forEach(b=>b.addEventListener('click',()=>update(b.dataset.year)));
