@@ -104,14 +104,14 @@ body{background:var(--paper)}
 <body>
 <header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><div class="clock-block" aria-label="日本の現在時刻"><span class="clock-label">JAPAN TIME</span><time id="live-clock">--:--:--</time><span class="clock-zone">JST</span></div></header>
 <main>
-<section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅行記録</h1><p>訪れた場所と写真を記録しています。</p></div><div class="demo">大阪・万博以外の場所・年代・写真は仮のサンプルです。</div></section>
+<section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅行記録</h1><p>訪れた場所と写真を記録しています。</p></div><div class="demo">北海道と大阪・万博以外の場所・年代・写真は仮のサンプルです。</div></section>
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
 <div class="map-head"><div><h2 id="map-title">地図から探す</h2><p>写真を押すと、その場所の記録が開きます。</p></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button></div></div>
 <div class="map-area"><div id="map" aria-label="旅先の地図"></div><div class="map-hint">地図を動かす・拡大する ／ 写真を押す</div><div class="map-error" id="map-error">地図を読み込めませんでした。下の「旅行先一覧」から記録を選べます。</div></div>
 <div class="timeline"><div class="timeline-top"><span class="timeline-title">年ごとに見る <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
-<label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="2024" max="2026" value="2026" step="1" aria-valuetext="2026年">
-<div class="years"><span>2024</span><span>2025</span><span>2026</span></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button><button type="button" class="year-btn" data-year="2024" aria-pressed="false">2024</button><button type="button" class="year-btn" data-year="2025" aria-pressed="false">2025</button><button type="button" class="year-btn" data-year="2026" aria-pressed="false">2026</button></div></div>
+<label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="2022" max="2026" value="2026" step="1" aria-valuetext="2026年">
+<div class="years"><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button><button type="button" class="year-btn" data-year="2022" aria-pressed="false">2022</button><button type="button" class="year-btn" data-year="2023" aria-pressed="false">2023</button><button type="button" class="year-btn" data-year="2024" aria-pressed="false">2024</button><button type="button" class="year-btn" data-year="2025" aria-pressed="false">2025</button><button type="button" class="year-btn" data-year="2026" aria-pressed="false">2026</button></div></div>
 </section>
 <section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><div class="eyebrow">TRAVEL NOTES</div><h2 id="stories-title">旅行先一覧</h2><p>写真を選ぶと地図上の場所を表示します。</p></div><p>一部サンプル</p></div><div class="cards" id="cards"></div></section>
 <footer class="foot"><span>Yuk! travel notes.</span><a href="https://github.com/uKitHub">GitHub プロフィール</a></footer>
@@ -138,7 +138,7 @@ const images={
  sunset:'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=800&q=80'
 };
 const trips=[
- {year:2024,place:'北海道',region:'日本',lat:43.06,lng:141.35,img:images.nature},
+ {year:2022,place:'北海道',region:'日本',lat:43.5,lng:142.0,img:'assets/hokkaido-2022/04.jpg',photos:['assets/hokkaido-2022/01.jpg','assets/hokkaido-2022/02.jpg','assets/hokkaido-2022/03.jpg','assets/hokkaido-2022/04.jpg'],sample:false},
  {year:2024,place:'京都',region:'日本',lat:35.01,lng:135.77,img:images.japan},
  {year:2024,place:'金沢',region:'日本',lat:36.56,lng:136.65,img:images.city},
  {year:2024,place:'パリ',region:'フランス',lat:48.86,lng:2.35,img:images.europe},
@@ -167,7 +167,7 @@ function update(year){
  buttons.forEach(b=>{let active=b.dataset.year===String(year);b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
  if(year!=='all'){range.value=year;range.setAttribute('aria-valuetext',year+'年')}
  const visible=trips.map((t,i)=>({...t,index:i})).filter(t=>year==='all'||t.year===Number(year));
- count.textContent=' · '+visible.length+'か所';cards.replaceChildren();renderPhotoWall(visible);
+ count.textContent=' · '+visible.length+'か所';cards.replaceChildren();renderPhotoWall(visible);if(!visible.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='この年の旅行記録はまだありません。';cards.append(empty)}
  if(map){markers.forEach(m=>m&&map.removeLayer(m));markers=[];map.closePopup()}
  visible.forEach(t=>{
    const card=document.createElement('button');card.type='button';card.className='trip';card.setAttribute('aria-label',t.place+(t.sample===false?'':'のサンプル')+'の記録を地図で見る');
@@ -216,7 +216,7 @@ wallToggle.addEventListener('click',()=>setWall(true));wallClose.addEventListene
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!dialog.open&&!wall.hidden){event.preventDefault();setWall(false)}});
 function renderPhotoWall(items){
  wallContent.replaceChildren();wallDescription.textContent=selected==='all'?'すべての写真を年ごとに表示しています。':selected+'年の写真を表示しています。';
- const years=[...new Set(items.map(t=>t.year))].sort((a,b)=>b-a);
+ if(!items.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='この年の写真はまだありません。';wallContent.append(empty);return}const years=[...new Set(items.map(t=>t.year))].sort((a,b)=>b-a);
  years.forEach(year=>{const heading=document.createElement('h3');heading.className='wall-year';heading.textContent=year+'年';const grid=document.createElement('div');grid.className='wall-grid';
  items.filter(t=>t.year===year).forEach(t=>t.photos.forEach((src,index)=>{const button=document.createElement('button');button.type='button';button.className='wall-photo';button.setAttribute('aria-label',t.place+'の'+(t.sample===false?'':'サンプル')+'写真 '+(index+1));const image=document.createElement('img');image.src=src;image.alt='';image.loading='lazy';const label=document.createElement('span');label.textContent=t.place+(t.sample===false?'':' · サンプル');button.append(image,label);button.addEventListener('click',()=>openViewer(t,index,image));grid.append(button)}));
  wallContent.append(heading,grid)});
