@@ -56,10 +56,15 @@ body{background:var(--paper)}
 .popup-gallery button:focus-visible{outline-color:#176fa8}
 .foot{border-color:#d3e4ef;color:#66879a}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+/* 日本時間の時計 */
+.clock-block{display:flex;align-items:baseline;gap:8px;color:#1a618f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock-block time{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem;letter-spacing:.05em;font-weight:600}
+.clock-label,.clock-zone{font-family:Arial,sans-serif;font-size:.61rem;letter-spacing:.12em;color:#577e97}
+@media(max-width:520px){.clock-block{gap:5px}.clock-label{display:none}.clock-block time{font-size:.9rem}}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><span class="top-note">TRAVEL RECORDS</span></header>
+<header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><div class="clock-block" aria-label="日本の現在時刻"><span class="clock-label">JAPAN TIME</span><time id="live-clock">--:--:--</time><span class="clock-zone">JST</span></div></header>
 <main>
 <section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅行記録</h1><p>訪れた場所と写真を記録しています。</p></div><div class="demo">大阪・万博以外の場所・年代・写真は仮のサンプルです。</div></section>
 <div class="wrap">
@@ -147,6 +152,10 @@ buttons.forEach(b=>b.addEventListener('click',()=>update(b.dataset.year)));
 range.addEventListener('input',()=>update(range.value));
 document.getElementById('japan').addEventListener('click',()=>map&&map.flyTo([36.4,138],5,{duration:.8}));
 document.getElementById('world').addEventListener('click',()=>map&&map.flyTo([25,30],2,{duration:.8}));
+const clock=document.getElementById('live-clock');
+const japanTime=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function updateClock(){const now=new Date();clock.textContent=japanTime.format(now);clock.dateTime=now.toISOString()}
+updateClock();setInterval(updateClock,1000);
 update('all');
 </script>
 </body></html>
