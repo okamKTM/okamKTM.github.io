@@ -61,6 +61,25 @@ body{background:var(--paper)}
 .clock-block time{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:1rem;letter-spacing:.05em;font-weight:600}
 .clock-label,.clock-zone{font-family:Arial,sans-serif;font-size:.61rem;letter-spacing:.12em;color:#577e97}
 @media(max-width:520px){.clock-block{gap:5px}.clock-label{display:none}.clock-block time{font-size:.9rem}}
+/* 写真ビューア */
+.photo-dialog{width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;background:transparent;color:#eef8ff;overflow:hidden}
+.photo-dialog::backdrop{background:rgba(8,24,40,.88)}
+.photo-view{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:rgba(8,24,40,.42);padding:20px clamp(18px,5vw,68px) 26px;gap:14px}
+.viewer-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.viewer-place{font-size:.82rem;letter-spacing:.08em;color:#b5d6e8}
+.viewer-clock{margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}
+.viewer-clock small{display:block;font-size:.62rem;letter-spacing:.12em;color:#a8c4d4}
+.viewer-clock time{font:600 clamp(1rem,2.2vw,1.35rem) ui-monospace,monospace;letter-spacing:.05em}
+.viewer-close,.viewer-nav{border:1px solid #8eb4c5;background:rgba(12,43,65,.75);color:white;cursor:pointer}
+.viewer-close{border-radius:4px;padding:8px 13px}
+.viewer-main{display:flex;align-items:center;justify-content:center;position:relative;min-height:0;gap:clamp(8px,2vw,24px)}
+.viewer-image{max-width:min(calc(100% - 105px),1100px);max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 20px 65px rgba(0,0,0,.3)}
+.viewer-nav{border-radius:50%;width:42px;height:42px;font-size:1.5rem;flex:none}
+.viewer-info{display:flex;justify-content:space-between;align-items:end;gap:15px;max-width:1100px;width:100%;margin:auto}
+.viewer-info h2{font-size:1.15rem;margin:0;font-weight:500}.viewer-info p{margin:2px 0 0;color:#bdd4e0;font-size:.8rem}.viewer-counter{font:.8rem ui-monospace,monospace;color:#bdd4e0}
+.photo-ghost{position:fixed;z-index:99999;object-fit:cover;pointer-events:none;border-radius:3px;box-shadow:0 10px 45px #0006}
+.photo-dialog button:focus-visible{outline:3px solid #cbeaff;outline-offset:3px}
+@media(max-width:600px){.photo-view{padding:16px 13px 22px}.viewer-clock small{font-size:.55rem}.viewer-nav{width:34px;height:34px}.viewer-main{gap:6px}.viewer-close{padding:7px 10px}.viewer-image{max-width:calc(100% - 80px)}}
 </style>
 </head>
 <body>
@@ -78,6 +97,10 @@ body{background:var(--paper)}
 <section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><div class="eyebrow">TRAVEL NOTES</div><h2 id="stories-title">旅行先一覧</h2><p>写真を選ぶと地図上の場所を表示します。</p></div><p>一部サンプル</p></div><div class="cards" id="cards"></div></section>
 <footer class="foot"><span>Yuk! travel notes.</span><a href="https://github.com/uKitHub">GitHub プロフィール</a></footer>
 </div></main>
+<dialog class="photo-dialog" id="photo-dialog" aria-labelledby="viewer-title">
+<div class="photo-view"><div class="viewer-top"><div class="viewer-place">TRAVEL RECORDS</div><div class="viewer-clock"><small id="viewer-clock-label">撮影日時</small><time id="viewer-clock">--</time></div><button class="viewer-close" id="viewer-close" type="button" aria-label="写真を閉じる">閉じる ×</button></div>
+<div class="viewer-main"><button class="viewer-nav" id="viewer-prev" type="button" aria-label="前の写真">‹</button><img class="viewer-image" id="viewer-image" alt=""><button class="viewer-nav" id="viewer-next" type="button" aria-label="次の写真">›</button></div>
+<div class="viewer-info"><div><h2 id="viewer-title"></h2><p id="viewer-date"></p></div><span class="viewer-counter" id="viewer-counter"></span></div></div></dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 /* サンプルの旅行データ。写真・場所・年をあとから変更できます。 */
@@ -130,31 +153,40 @@ function update(year){
    const meta=document.createElement('div');meta.className='trip-meta';meta.textContent=t.year+' · '+t.region+(t.sample===false?'':' / サンプル');
    const title=document.createElement('h3');title.textContent=t.place;
    const desc=document.createElement('div');desc.className='trip-desc';desc.textContent=(t.sample===false?'写真 ':'サンプル写真 ')+t.photos.length+'枚 · 地図で見る';
-   body.append(meta,title,desc);card.append(strip,body);card.onclick=()=>focusTrip(t.index);cards.append(card);
+   body.append(meta,title,desc);card.append(strip,body);card.onclick=()=>openViewer(t,0,card.querySelector('img'));cards.append(card);
    if(map){const icon=L.divIcon({className:'photo-pin',html:'<div class="photo-pin-inner"><img src="'+t.img+'" alt=""></div>',iconSize:[66,70],iconAnchor:[33,76],popupAnchor:[0,-76]});
    const marker=L.marker([t.lat,t.lng],{icon,title:t.place+(t.sample===false?'':'（サンプル）'),alt:t.place+(t.sample===false?'':'のサンプル')+'の記録'}).addTo(map);
-   const popup=document.createElement('div');const pi=document.createElement('img');pi.className='popup-img';pi.src=t.img;pi.alt='サンプルの風景写真';
-   let photoIndex=0;
-   const gallery=document.createElement('div');gallery.className='popup-gallery';
-   const prev=document.createElement('button');prev.type='button';prev.textContent='‹';prev.setAttribute('aria-label','前の写真');
-   const photoCount=document.createElement('span');photoCount.setAttribute('aria-live','polite');
-   const next=document.createElement('button');next.type='button';next.textContent='›';next.setAttribute('aria-label','次の写真');
-   function showPhoto(){pi.src=t.photos[photoIndex];pi.alt=t.place+(t.sample===false?'の写真 ':'のサンプル写真 ')+(photoIndex+1);photoCount.textContent=(photoIndex+1)+' / '+t.photos.length}
-   prev.onclick=()=>{photoIndex=(photoIndex-1+t.photos.length)%t.photos.length;showPhoto()};
-   next.onclick=()=>{photoIndex=(photoIndex+1)%t.photos.length;showPhoto()};
-   gallery.append(prev,photoCount,next);showPhoto();
-   const pt=document.createElement('div');pt.className='popup-title';pt.textContent=t.place;
-   const pm=document.createElement('p');pm.className='popup-meta';pm.textContent=t.year+' · '+t.region+(t.sample===false?'':' / サンプル');
-   const pn=document.createElement('p');pn.className='popup-note';pn.textContent=t.sample===false?'大阪・関西万博の写真。':'写真や旅のエピソードを、ここに追加できます。';popup.append(pi,gallery,pt,pm,pn);marker.bindPopup(popup);markers[t.index]=marker}
+   marker.on('click',()=>openViewer(t,0,marker.getElement()?.querySelector('img')));markers[t.index]=marker}
  });
 }
 buttons.forEach(b=>b.addEventListener('click',()=>update(b.dataset.year)));
 range.addEventListener('input',()=>update(range.value));
 document.getElementById('japan').addEventListener('click',()=>map&&map.flyTo([36.4,138],5,{duration:.8}));
 document.getElementById('world').addEventListener('click',()=>map&&map.flyTo([25,30],2,{duration:.8}));
+/* 年しか分からない記録は年だけ表示。サンプル日時は仮の値。 */
+const dialog=document.getElementById('photo-dialog'),viewerImage=document.getElementById('viewer-image'),viewerTitle=document.getElementById('viewer-title'),viewerDate=document.getElementById('viewer-date'),viewerCounter=document.getElementById('viewer-counter'),viewerClock=document.getElementById('viewer-clock'),viewerClockLabel=document.getElementById('viewer-clock-label'),viewerClose=document.getElementById('viewer-close');
+const motionReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+let viewerOpen=false,viewerTrip=null,viewerIndex=0,viewerOrigin=null,viewerFocus=null,clockFrame=0,touchStart=0;
+function sampleDate(t){return t.sample===false?null:new Date(Date.UTC(t.year,5,15,5,30,0))}
+const fullDate=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function setPhotoTime(t){
+ cancelAnimationFrame(clockFrame);const target=sampleDate(t);const started=performance.now();const now=Date.now();const duration=motionReduced.matches?0:900;
+ viewerClockLabel.textContent=target?'撮影日時（サンプル・日本時間）':'撮影年（時刻は未登録）';
+ function draw(p){if(target){const stamp=new Date(now+(target.getTime()-now)*p);viewerClock.textContent=fullDate.format(stamp);clock.textContent=japanTime.format(stamp)}else{const year=Math.round(new Date(now).getFullYear()+(t.year-new Date(now).getFullYear())*p);viewerClock.textContent=year+'年';clock.textContent=year+'年'}}
+ function tick(at){if(!viewerOpen)return;let p=duration?Math.min((at-started)/duration,1):1;draw(1-Math.pow(1-p,3));if(p<1)clockFrame=requestAnimationFrame(tick)}clockFrame=requestAnimationFrame(tick)
+}
+function updateViewer(){viewerImage.src=viewerTrip.photos[viewerIndex];viewerImage.alt=viewerTrip.place+(viewerTrip.sample===false?'の写真 ':'のサンプル写真 ')+(viewerIndex+1);viewerTitle.textContent=viewerTrip.place;viewerDate.textContent=viewerTrip.sample===false?viewerTrip.year+'年（撮影時刻は未登録）':viewerTrip.year+'年 · サンプル写真・日時は仮';viewerCounter.textContent=(viewerIndex+1)+' / '+viewerTrip.photos.length;setPhotoTime(viewerTrip)}
+function animatePhoto(from,to){if(motionReduced.matches||!from||!to||!from.width||!from.height||!to.width||!to.height)return;const ghost=document.createElement('img');ghost.src=viewerImage.src;ghost.alt='';ghost.className='photo-ghost';document.body.append(ghost);const frames=[from,to].map(r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:1}));let anim=ghost.animate(frames,{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});anim.onfinish=()=>ghost.remove();anim.oncancel=()=>ghost.remove()}
+function openViewer(t,index,origin){viewerTrip=t;viewerIndex=index;viewerOrigin=origin;viewerFocus=document.activeElement;viewerOpen=true;updateViewer();const from=origin?.getBoundingClientRect();dialog.showModal();viewerClose.focus();requestAnimationFrame(()=>animatePhoto(from,viewerImage.getBoundingClientRect()))}
+function closeViewer(){if(!viewerOpen)return;cancelAnimationFrame(clockFrame);const from=viewerImage.getBoundingClientRect();const to=viewerOrigin?.isConnected?viewerOrigin.getBoundingClientRect():null;animatePhoto(from,to);dialog.close();viewerOpen=false;updateClock();viewerFocus?.focus()}
+function movePhoto(step){viewerIndex=(viewerIndex+step+viewerTrip.photos.length)%viewerTrip.photos.length;updateViewer()}
+document.getElementById('viewer-prev').addEventListener('click',()=>movePhoto(-1));document.getElementById('viewer-next').addEventListener('click',()=>movePhoto(1));viewerClose.addEventListener('click',closeViewer);
+dialog.addEventListener('cancel',event=>{event.preventDefault();closeViewer()});dialog.addEventListener('click',event=>{if(event.target===dialog)closeViewer()});
+dialog.addEventListener('keydown',event=>{if(event.key==='ArrowRight'){event.preventDefault();movePhoto(1)}if(event.key==='ArrowLeft'){event.preventDefault();movePhoto(-1)}});
+viewerImage.addEventListener('touchstart',event=>{touchStart=event.changedTouches[0].clientX},{passive:true});viewerImage.addEventListener('touchend',event=>{const delta=event.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>45)movePhoto(delta<0?1:-1)},{passive:true});
 const clock=document.getElementById('live-clock');
 const japanTime=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-function updateClock(){const now=new Date();clock.textContent=japanTime.format(now);clock.dateTime=now.toISOString()}
+function updateClock(){if(!viewerOpen){const now=new Date();clock.textContent=japanTime.format(now);clock.dateTime=now.toISOString()}}
 updateClock();setInterval(updateClock,1000);
 update('all');
 </script>
