@@ -169,6 +169,11 @@ body,.intro h1,.stories h2,.current-year,.clock-label,.clock-zone,.clock-block t
 .float-bubble[hidden]{display:none}.float-bubble{animation:none}
 .float-bubble .bubble-name{position:absolute;top:100%;left:50%;transform:translate(-50%,-3px);white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis;font-size:.67rem;line-height:1.3;color:#fff;background:rgba(31,43,76,.86);border-radius:12px;padding:3px 8px;pointer-events:none}
 @keyframes bubble-drift{0%{translate:-14px 12px}25%{translate:12px -8px}55%{translate:23px -25px}80%{translate:-4px -35px}100%{translate:-22px -20px}}
+/* Aurora hues and softly changing photographs. */
+body{background:radial-gradient(ellipse at 18% 12%,rgba(124,80,189,.49),transparent 37rem),radial-gradient(ellipse at 84% 24%,rgba(47,156,139,.29),transparent 34rem),radial-gradient(ellipse at 48% 65%,rgba(102,74,166,.25),transparent 42rem),linear-gradient(155deg,#101a32 0%,#252d52 48%,#122a35 100%);background-attachment:fixed}
+.map-area{background:radial-gradient(ellipse at 25% 20%,rgba(124,80,180,.31),transparent 48%),radial-gradient(ellipse at 80% 65%,rgba(47,155,130,.22),transparent 47%),radial-gradient(ellipse at 50% 42%,#35476c,#18243f 76%)}
+.photo-pin-inner{overflow:hidden}.photo-pin-inner::after{z-index:3}.photo-pin-inner img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);opacity:0;transition:opacity .4s ease;object-fit:cover}.photo-pin-inner img.is-active{opacity:1}
+@media(prefers-reduced-motion:reduce){.photo-pin-inner img{transition:none}}
 </style>
 </head>
 <body>
@@ -242,21 +247,23 @@ for(const year of years){
  document.querySelector('.filter-bar').append(button);
 }
 const mapEl=document.getElementById('map'),cards=document.getElementById('cards'),range=document.getElementById('year-range'),label=document.getElementById('year-label'),count=document.getElementById('count'),buttons=[...document.querySelectorAll('.year-btn')];
-let map=null,selected='all',bubbleCandidates=[],bubbleGeneration=0,bubbleTimer=null;
+let map=null,selected='all',bubbleCandidates=[],bubbleGeneration=0,bubbleTimer=null,photoTimer=null,lastBubbleTime=0;
 const bubbleMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const bubbleLayer=document.getElementById('bubble-layer');
-const bubbleAngles=[-2.65,-1.6,-.35,.55,2.55];
+const bubbleAngles=[-2.85,-2.15,-1.4,-.55,.1,.8,1.65,2.5];
 const bubbleLines=bubbleLayer.querySelector('.bubble-lines');
 let bubbleFrame=0;
 const bubbles=new Map();
 function makeBubble(t,slot,animate=true){
  const button=document.createElement('button');button.type='button';button.className='float-bubble';button.title=t.place;button.setAttribute('aria-label',t.year+'年 '+t.place+'の写真を見る');
  button.style.setProperty('--duration',(5+slot*.8)+'s');button.style.setProperty('--delay',(-slot*1.4)+'s');
- const inner=document.createElement('span');inner.className='photo-pin-inner';inner.style.display='block';const img=document.createElement('img');img.src=t.img;img.alt='';inner.append(img);button.append(inner);
+ const inner=document.createElement('span');inner.className='photo-pin-inner';inner.style.display='block';
+ const photos=[document.createElement('img'),document.createElement('img')];photos.forEach(image=>{image.alt='';inner.append(image)});
+ let start=Math.max(0,t.photos.indexOf(t.img));photos[0].src=t.photos[start];photos[0].className='is-active';button.append(inner);
  if(animate && !bubbleMotion.matches){inner.classList.add('bubble-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>inner.classList.remove('bubble-enter')))}
- const name=document.createElement('span');name.className='bubble-name';name.textContent=t.place;button.append(name);
  const ns='http://www.w3.org/2000/svg',line=document.createElementNS(ns,'line'),dot=document.createElementNS(ns,'circle');dot.setAttribute('r','3');bubbleLines.append(line,dot);
- button.addEventListener('click',()=>openViewer(t,0,img));bubbleLayer.append(button);bubbles.set(t.index,{button,slot,line,dot,trip:t});positionBubbles();
+ button.addEventListener('click',()=>{const record=bubbles.get(t.index);openViewer(t,record?.photoIndex??0,record?.photos[record.activePhoto]||photos[0])});
+ bubbleLayer.append(button);bubbles.set(t.index,{button,slot,line,dot,trip:t,photos,photoIndex:start,activePhoto:0,vx:0,vy:0});positionBubbles();
 }
 function rotateBubble(){
  if(document.hidden||bubbleMotion.matches||document.querySelector('#photo-dialog').open)return;
@@ -268,33 +275,64 @@ function rotateBubble(){
  setTimeout(()=>{if(generation!==bubbleGeneration)return;old.button.remove();old.line.remove();old.dot.remove();bubbles.delete(outgoing.index);makeBubble(incoming,old.slot)},380);
 }
 function resetBubbles(visible){
- bubbleGeneration++;clearInterval(bubbleTimer);cancelAnimationFrame(bubbleFrame);bubbles.forEach(item=>item.button.remove());bubbleLines.replaceChildren();bubbles.clear();bubbleCandidates=visible.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));
- const eligible=bubbleCandidates.filter(t=>map?.isVisible(t));const shuffled=eligible.sort(()=>Math.random()-.5);shuffled.slice(0,5).forEach((t,slot)=>makeBubble(t,slot,false));
- positionBubbles();if(!bubbleMotion.matches){bubbleTimer=setInterval(rotateBubble,6000);animateBubbleLines()}
+ bubbleGeneration++;clearInterval(bubbleTimer);clearInterval(photoTimer);cancelAnimationFrame(bubbleFrame);lastBubbleTime=0;bubbles.forEach(item=>item.button.remove());bubbleLines.replaceChildren();bubbles.clear();bubbleCandidates=visible.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));
+ const eligible=bubbleCandidates.filter(t=>map?.isVisible(t));const shuffled=eligible.sort(()=>Math.random()-.5);shuffled.slice(0,8).forEach((t,slot)=>makeBubble(t,slot,false));
+ positionBubbles();if(!bubbleMotion.matches){bubbleTimer=setInterval(rotateBubble,6000);photoTimer=setInterval(advanceBubblePhotos,2000);animateBubbleLines()}
+}
+function advanceBubblePhotos(){
+ if(document.hidden||document.querySelector('#photo-dialog').open)return;
+ bubbles.forEach(record=>{
+  if(record.trip.photos.length<2||record.button.hidden)return;
+  const nextIndex=(record.photoIndex+1)%record.trip.photos.length;
+  const next=1-record.activePhoto;const image=record.photos[next];image.src=record.trip.photos[nextIndex];
+  const show=()=>{if(bubbles.get(record.trip.index)!==record)return;record.photos[record.activePhoto].classList.remove('is-active');image.classList.add('is-active');record.activePhoto=next;record.photoIndex=nextIndex};
+  if(image.complete&&image.naturalWidth)show();else image.onload=show;
+ });
 }
 function positionBubbles(){
  if(!map)return;
- const width=mapEl.clientWidth,height=mapEl.clientHeight,layerRect=bubbleLayer.getBoundingClientRect();
- bubbles.forEach(({button,slot,line,dot,trip})=>{
-  const point=map.project(trip),onScreen=map.isVisible(trip)&&point&&point[0]>=0&&point[0]<=width&&point[1]>=0&&point[1]<=height;
+ const width=mapEl.clientWidth,height=mapEl.clientHeight,now=performance.now(),dt=bubbleMotion.matches?0:Math.min((now-(lastBubbleTime||now))/1000,.04);
+ lastBubbleTime=now;
+ const active=[];
+ bubbles.forEach(record=>{
+  const {button,slot,line,dot,trip}=record,point=map.project(trip);
+  const onScreen=map.isVisible(trip)&&point&&point[0]>=0&&point[0]<=width&&point[1]>=0&&point[1]<=height;
   button.hidden=!onScreen;line.style.display=dot.style.display=onScreen?'':'none';if(!onScreen)return;
-  const size=button.offsetWidth,ratio=size/102,record=bubbles.get(trip.index);
-  const t=performance.now()/1000,angle=bubbleAngles[slot]+(bubbleMotion.matches?0:.65*Math.sin(t*.48+slot*1.4));
-  const reach=(160+(bubbleMotion.matches?0:30*Math.sin(t*.7+slot*2)))*ratio;
-  const desiredX=Math.max(5,Math.min(width-size-5,point[0]+Math.cos(angle)*reach-size/2));
-  const desiredY=Math.max(5,Math.min(height-size-90,point[1]+Math.sin(angle)*reach-size/2));
-  if(record.x===undefined||bubbleMotion.matches){record.x=desiredX;record.y=desiredY}
-  else if(!button.matches(':hover')&&!button.contains(document.activeElement)){record.x+=(desiredX-record.x)*.12;record.y+=(desiredY-record.y)*.12}
-  button.style.left=record.x+'px';button.style.top=record.y+'px';
-  const rect=button.getBoundingClientRect(),cx=rect.left-layerRect.left+rect.width/2,cy=rect.top-layerRect.top+rect.height/2;
-  const dx=point[0]-cx,dy=point[1]-cy,distance=Math.hypot(dx,dy),radius=rect.width/2;
-  const factor=distance>radius?radius/distance:1;
-  line.setAttribute('x1',point[0]);line.setAttribute('y1',point[1]);line.setAttribute('x2',cx+dx*factor);line.setAttribute('y2',cy+dy*factor);
-  dot.setAttribute('cx',point[0]);dot.setAttribute('cy',point[1]);
+  const size=button.offsetWidth,ratio=size/102,t=now/1000;
+  const angle=bubbleAngles[slot]+(bubbleMotion.matches?0:.48*Math.sin(t*.38+slot*1.4));
+  const reach=(160+(bubbleMotion.matches?0:32*Math.sin(t*.55+slot*2)))*ratio;
+  const maxX=Math.max(5,width-size-5),maxY=Math.max(5,height-size-85);
+  const targetX=Math.max(5,Math.min(maxX,point[0]+Math.cos(angle)*reach-size/2));
+  const targetY=Math.max(5,Math.min(maxY,point[1]+Math.sin(angle)*reach-size/2));
+  const pinned=button.matches(':hover')||button.contains(document.activeElement);
+  if(record.x===undefined){record.x=targetX;record.y=targetY}
+  if(!bubbleMotion.matches&&!pinned&&dt){
+   record.vx+=(targetX-record.x)*3*dt;record.vy+=(targetY-record.y)*3*dt;
+   const damping=Math.exp(-2.3*dt);record.vx*=damping;record.vy*=damping;
+   record.x+=record.vx*dt;record.y+=record.vy*dt;
+  }else if(pinned){record.vx=record.vy=0}
+  record.x=Math.max(5,Math.min(maxX,record.x));record.y=Math.max(5,Math.min(maxY,record.y));
+  active.push({record,point,size,maxX,maxY,pinned});
+ });
+ // Resolve overlap and exchange velocity along the collision normal.
+ for(let pass=0;pass<4;pass++)for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
+  const a=active[i],b=active[j],A=a.record,B=b.record;
+  let dx=(B.x+b.size/2)-(A.x+a.size/2),dy=(B.y+b.size/2)-(A.y+a.size/2),d=Math.hypot(dx,dy);
+  const minimum=(a.size+b.size)/2+2;if(d>=minimum)continue;
+  if(d<.001){dx=1;dy=0;d=1}const nx=dx/d,ny=dy/d,overlap=minimum-d;
+  const wa=a.pinned?0:(b.pinned?1:.5),wb=b.pinned?0:(a.pinned?1:.5);
+  A.x=Math.max(5,Math.min(a.maxX,A.x-nx*overlap*wa));A.y=Math.max(5,Math.min(a.maxY,A.y-ny*overlap*wa));
+  B.x=Math.max(5,Math.min(b.maxX,B.x+nx*overlap*wb));B.y=Math.max(5,Math.min(b.maxY,B.y+ny*overlap*wb));
+  if(pass===0&&!bubbleMotion.matches){const relative=(B.vx-A.vx)*nx+(B.vy-A.vy)*ny;if(relative<0){const impulse=-1.7*relative/(wa+wb||1);A.vx-=impulse*nx*wa;A.vy-=impulse*ny*wa;B.vx+=impulse*nx*wb;B.vy+=impulse*ny*wb}}
+ }
+ active.forEach(({record,point,size})=>{
+  const {button,line,dot}=record;button.style.left=record.x+'px';button.style.top=record.y+'px';
+  const cx=record.x+size/2,cy=record.y+size/2,dx=point[0]-cx,dy=point[1]-cy,distance=Math.hypot(dx,dy),radius=size/2,factor=distance>radius?radius/distance:1;
+  line.setAttribute('x1',point[0]);line.setAttribute('y1',point[1]);line.setAttribute('x2',cx+dx*factor);line.setAttribute('y2',cy+dy*factor);dot.setAttribute('cx',point[0]);dot.setAttribute('cy',point[1]);
  });
 }
 function animateBubbleLines(){positionBubbles();if(!document.hidden&&!bubbleMotion.matches)bubbleFrame=requestAnimationFrame(animateBubbleLines)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!bubbleMotion.matches){cancelAnimationFrame(bubbleFrame);animateBubbleLines()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!bubbleMotion.matches){lastBubbleTime=0;cancelAnimationFrame(bubbleFrame);animateBubbleLines()}});
 bubbleMotion.addEventListener('change',()=>update(selected));
 function setupGlobe(){
  if(!window.d3 || !window.topojson)throw new Error('Geography libraries unavailable');
