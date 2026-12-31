@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="旅行先と写真を地図や年ごとにまとめた記録。">
 <title>旅行記録 | Yuk!</title>
-<link rel="preconnect" href="https://unpkg.com">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+
 <style>
 :root{--ink:#203d3d;--soft:#607b76;--green:#427c70;--paper:#f7f9f5;--line:#dce9e1;--blue:#dceff0}*{box-sizing:border-box}
 html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.7}button,input{font:inherit}button{cursor:pointer}a{color:inherit}
@@ -149,16 +149,30 @@ body,.intro h1,.stories h2,.current-year,.clock-label,.clock-zone,.clock-block t
 .photo-pin-inner.bubble-enter,.photo-pin-inner.bubble-leave{opacity:0;transform:scale(.65) translateY(10px)}
 @media(prefers-reduced-motion:reduce){.photo-pin-inner{transition:none}}
 @media(prefers-reduced-transparency:reduce){.photo-pin-inner{background:#d6def4;backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* Rotatable globe and free-floating photo bubbles. */
+.map-area{background:radial-gradient(ellipse at 50% 42%,#35476c 0%,#1b2848 58%,#131d37 100%);isolation:isolate}
+#map{position:relative;overflow:hidden;background:transparent;touch-action:none}
+.globe-svg{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.globe-svg:active{cursor:grabbing}
+.globe-ocean{fill:url(#ocean-gradient);stroke:rgba(177,215,255,.38);stroke-width:1.3}
+.globe-graticule{fill:none;stroke:rgba(189,214,238,.16);stroke-width:.6}.globe-land{fill:#9ab1b4;stroke:rgba(220,235,228,.3);stroke-width:.5}.globe-border{fill:none;stroke:rgba(39,74,95,.4);stroke-width:.45}
+.bubble-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}.float-bubble{position:absolute;z-index:2;width:102px;height:102px;padding:0;border:0;background:transparent;border-radius:50%;pointer-events:auto;cursor:pointer;animation:bubble-drift var(--duration,8s) ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
+.float-bubble .photo-pin-inner{width:100%;height:100%;padding:6px;box-shadow:inset 0 2px 5px rgba(255,255,255,.95),inset 0 -8px 13px rgba(109,103,180,.32),0 8px 28px rgba(5,12,38,.4)}
+.float-bubble:hover,.float-bubble:focus-visible{animation-play-state:paused;outline:3px solid white;outline-offset:4px}.float-bubble:hover .photo-pin-inner,.float-bubble:focus-visible .photo-pin-inner{transform:scale(1.06)}
+@keyframes bubble-drift{0%{translate:0 8px}50%{translate:8px -8px}100%{translate:-7px -20px}}
+.globe-credit{position:absolute;right:12px;bottom:8px;color:#e1e8f6;font-size:.65rem;text-shadow:0 1px 4px #16213b}
+.globe-credit a{color:inherit}.map-hint{max-width:80%;bottom:25px}
+@media(max-width:520px){.float-bubble{width:78px;height:78px}.map-hint{font-size:.61rem;max-width:78%}}
+@media(prefers-reduced-motion:reduce){.float-bubble{animation:none}}
 </style>
 </head>
 <body>
 <header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><div class="clock-block" aria-label="日本の現在時刻"><span class="clock-label">JAPAN TIME</span><time id="live-clock">--:--:--</time><span class="clock-zone">JST</span></div></header>
 <main>
-<section class="intro"><div><h1>旅行記録</h1></div><div class="demo">地図のピンは旅先のおおよその位置を示しています。</div></section>
+<section class="intro"><div><h1>旅行記録</h1></div><div class="demo">写真の泡は画面を漂います。</div></section>
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
-<div class="map-head"><div><h2 id="map-title">地図から探す</h2></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button></div></div>
-<div class="map-area"><div id="map" aria-label="旅先の地図"></div><div class="map-hint">ドラッグで移動 ／ ホイールで拡大・縮小 ／ 泡を押して写真を見る</div><div class="map-error" id="map-error">地図を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
+<div class="map-head"><div><h2 id="map-title">地球儀</h2></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button><button class="small-btn" id="globe-in" type="button" aria-label="地球儀を拡大">＋</button><button class="small-btn" id="globe-out" type="button" aria-label="地球儀を縮小">−</button></div></div>
+<div class="map-area"><div id="map" aria-label="回転できる地球儀"></div><div class="bubble-layer" id="bubble-layer"></div><div class="globe-credit">地理データ © <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></div><div class="map-hint">ドラッグで回転 ／ ホイールで拡大・縮小 ／ 泡を押して写真を見る</div><div class="map-error" id="map-error">地球儀を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
 <div class="timeline"><div class="timeline-top"><span class="timeline-title">年 <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
 <label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="0" step="1">
 <div class="years"></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button></div></div>
@@ -174,7 +188,8 @@ body,.intro h1,.stories h2,.current-year,.clock-label,.clock-zone,.clock-block t
 <div class="photo-view"><div class="viewer-top"><div class="viewer-place">TRAVEL RECORDS</div><div class="viewer-clock"><small id="viewer-clock-label">撮影日時</small><time id="viewer-clock">--</time></div><button class="viewer-zoom" id="viewer-zoom" type="button" aria-pressed="false">拡大</button><button class="viewer-close" id="viewer-close" type="button" aria-label="写真を閉じる">閉じる ×</button></div>
 <div class="viewer-main"><button class="viewer-nav" id="viewer-prev" type="button" aria-label="前の写真">‹</button><img class="viewer-image" id="viewer-image" alt=""><button class="viewer-nav" id="viewer-next" type="button" aria-label="次の写真">›</button></div>
 <div class="viewer-info"><div><h2 id="viewer-title"></h2><p id="viewer-date"></p></div><span class="viewer-counter" id="viewer-counter"></span></div></div></dialog>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="assets/globe/d3.min.js"></script>
+<script src="assets/globe/topojson-client.min.js"></script>
 <script>
 // 地図には地域の代表点を使用。times は写真順の日本時間。
 const trips=[
@@ -221,76 +236,52 @@ for(const year of years){
  document.querySelector('.filter-bar').append(button);
 }
 const mapEl=document.getElementById('map'),cards=document.getElementById('cards'),range=document.getElementById('year-range'),label=document.getElementById('year-label'),count=document.getElementById('count'),buttons=[...document.querySelectorAll('.year-btn')];
-let map=null,markers=[],selected='all',bubbleCandidates=[],bubbleGeneration=0,bubbleTimer=null;
+let map=null,selected='all',bubbleCandidates=[],bubbleGeneration=0,bubbleTimer=null;
 const bubbleMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-if(window.L){
- map=L.map('map',{scrollWheelZoom:true,worldCopyJump:true,zoomControl:true}).setView([39,138],5);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-}else{mapEl.style.display='none';document.getElementById('map-error').style.display='block'}
-// 近接するピンを画面上で離し、代表点と線で結ぶ。
-const guides=map && L.layerGroup().addTo(map);
-function arrangePins(){
- guides.clearLayers();
- const used=[];
- const size=map.getSize();
- markers.forEach((marker,i)=>{
-  const origin=L.latLng(trips[i].lat,trips[i].lng);
-  const point=map.latLngToContainerPoint(origin);
-  let best=point,score=Infinity;
-  for(let x=-14;x<=14;x++)for(let y=-14;y<=14;y++){
-   const p=point.add([x*16,y*16]);
-   if(used.some(q=>Math.abs(p.x-q.x)<73 && Math.abs(p.y-q.y)<81))continue;
-   const outside=p.x<38||p.x>size.x-38||p.y<80||p.y>size.y-60;
-   const cost=p.distanceTo(point)+(outside && point.x>=0 && point.x<=size.x && point.y>=0 && point.y<=size.y?350:0);
-   if(cost<score){best=p;score=cost}
-  }
-  used.push(best);
-  const end=map.containerPointToLatLng(best);
-  marker.setLatLng(end);
-  if(best!==point && !best.equals(point)){
-   L.polyline([origin,end],{color:'#514a99',weight:2,interactive:false}).addTo(guides);
-   L.circleMarker(origin,{radius:3,color:'#514a99',fillOpacity:1,interactive:false}).addTo(guides);
-  }
- });
-}
-if(map)map.on('moveend',arrangePins);
-function addBubble(t,animate=true){
- const icon=L.divIcon({className:'photo-pin',html:'<div class="photo-pin-inner"><img src="'+t.img+'" alt=""></div>',iconSize:[68,68],iconAnchor:[34,34]});
- const marker=L.marker([t.lat,t.lng],{icon,title:t.place,alt:t.place+'の記録'}).addTo(map);
- marker.on('click',()=>openViewer(t,0,marker.getElement()?.querySelector('img')));
- markers[t.index]=marker;
- const bubble=marker.getElement()?.querySelector('.photo-pin-inner');
- if(animate && bubble && !bubbleMotion.matches){bubble.classList.add('bubble-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>bubble.classList.remove('bubble-enter')))}
+const bubbleLayer=document.getElementById('bubble-layer');
+const bubbleSlots=[{x:8,y:16},{x:72,y:13},{x:20,y:55},{x:62,y:55},{x:42,y:28}];
+const bubbles=new Map();
+function makeBubble(t,slot,animate=true){
+ const button=document.createElement('button');button.type='button';button.className='float-bubble';button.title=t.place;button.setAttribute('aria-label',t.year+'年 '+t.place+'の写真を見る');
+ button.style.left=bubbleSlots[slot].x+'%';button.style.top=bubbleSlots[slot].y+'%';button.style.setProperty('--duration',(7+slot*1.1)+'s');button.style.setProperty('--delay',(-slot*1.4)+'s');
+ const inner=document.createElement('span');inner.className='photo-pin-inner';inner.style.display='block';const img=document.createElement('img');img.src=t.img;img.alt='';inner.append(img);button.append(inner);
+ if(animate && !bubbleMotion.matches){inner.classList.add('bubble-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>inner.classList.remove('bubble-enter')))}
+ button.addEventListener('click',()=>openViewer(t,0,img));bubbleLayer.append(button);bubbles.set(t.index,{button,slot});
 }
 function rotateBubble(){
- if(!map || document.hidden || bubbleMotion.matches || document.querySelector('#photo-dialog').open)return;
- const current=bubbleCandidates.filter(t=>markers[t.index]);
- const remaining=bubbleCandidates.filter(t=>!markers[t.index]);
- if(!current.length || !remaining.length)return;
- const available=current.filter(t=>{const el=markers[t.index].getElement();return el&&!el.matches(':hover')&&!el.contains(document.activeElement)});
- if(!available.length)return;
- const outgoing=available[Math.floor(Math.random()*available.length)];
- const incoming=remaining[Math.floor(Math.random()*remaining.length)];
- const old=markers[outgoing.index],generation=bubbleGeneration;
- old.getElement()?.querySelector('.photo-pin-inner')?.classList.add('bubble-leave');
- setTimeout(()=>{
-  if(generation!==bubbleGeneration)return;
-  map.removeLayer(old);delete markers[outgoing.index];
-  addBubble(incoming);arrangePins();
- },380);
+ if(document.hidden||bubbleMotion.matches||document.querySelector('#photo-dialog').open)return;
+ const current=bubbleCandidates.filter(t=>bubbles.has(t.index));const remaining=bubbleCandidates.filter(t=>!bubbles.has(t.index));
+ const available=current.filter(t=>{const el=bubbles.get(t.index).button;return !el.matches(':hover')&&!el.contains(document.activeElement)});
+ if(!available.length||!remaining.length)return;
+ const outgoing=available[Math.floor(Math.random()*available.length)], incoming=remaining[Math.floor(Math.random()*remaining.length)];
+ const old=bubbles.get(outgoing.index),generation=bubbleGeneration;old.button.querySelector('.photo-pin-inner').classList.add('bubble-leave');
+ setTimeout(()=>{if(generation!==bubbleGeneration)return;old.button.remove();bubbles.delete(outgoing.index);makeBubble(incoming,old.slot)},380);
 }
 function resetBubbles(visible){
- if(!map)return;
- bubbleGeneration++;
- clearInterval(bubbleTimer);
- markers.forEach(m=>m&&map.removeLayer(m));markers=[];guides.clearLayers();
- bubbleCandidates=visible.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));
- const shuffled=[...bubbleCandidates].sort(()=>Math.random()-.5);
- shuffled.slice(0,5).forEach(t=>addBubble(t,false));
- arrangePins();
+ bubbleGeneration++;clearInterval(bubbleTimer);bubbleLayer.replaceChildren();bubbles.clear();bubbleCandidates=visible;
+ const shuffled=[...bubbleCandidates].sort(()=>Math.random()-.5);shuffled.slice(0,5).forEach((t,slot)=>makeBubble(t,slot,false));
  if(!bubbleMotion.matches)bubbleTimer=setInterval(rotateBubble,6000);
 }
-bubbleMotion.addEventListener('change',()=>{if(map)update(selected)});
+bubbleMotion.addEventListener('change',()=>update(selected));
+function setupGlobe(){
+ if(!window.d3 || !window.topojson)throw new Error('Geography libraries unavailable');
+ const svg=d3.select(mapEl).append('svg').attr('class','globe-svg').attr('role','img').attr('aria-label','ドラッグで回転できる地球儀');
+ const defs=svg.append('defs');const gradient=defs.append('radialGradient').attr('id','ocean-gradient').attr('cx','35%').attr('cy','28%').attr('r','70%');
+ gradient.append('stop').attr('offset','0%').attr('stop-color','#b4d8e7');gradient.append('stop').attr('offset','48%').attr('stop-color','#51819f');gradient.append('stop').attr('offset','100%').attr('stop-color','#1a385c');
+ const projection=d3.geoOrthographic().rotate([-138,-36]).clipAngle(90);const path=d3.geoPath(projection);
+ const ocean=svg.append('path').attr('class','globe-ocean').datum({type:'Sphere'});const graticule=svg.append('path').attr('class','globe-graticule').datum(d3.geoGraticule10());const land=svg.append('path').attr('class','globe-land');const borders=svg.append('path').attr('class','globe-border');
+ let zoom=1;function draw(){ocean.attr('d',path);graticule.attr('d',path);land.attr('d',path);borders.attr('d',path)}
+ function resize(){const width=mapEl.clientWidth,height=mapEl.clientHeight;svg.attr('viewBox',`0 0 ${width} ${height}`);projection.translate([width/2,height/2]).scale(Math.min(width,height)*.42*zoom);draw()}
+ function setZoom(value){zoom=Math.max(.7,Math.min(3.4,value));resize()}
+ svg.call(d3.drag().on('drag',event=>{const r=projection.rotate();projection.rotate([r[0]+event.dx*.35,r[1]-event.dy*.35,r[2]]);draw()}));
+ svg.on('wheel',event=>{event.preventDefault();setZoom(zoom*Math.exp(-event.deltaY*.001))},{passive:false});
+ document.getElementById('globe-in').addEventListener('click',()=>setZoom(zoom*1.25));document.getElementById('globe-out').addEventListener('click',()=>setZoom(zoom/1.25));
+ document.getElementById('japan').addEventListener('click',()=>{projection.rotate([-138,-36]);zoom=1.6;resize()});document.getElementById('world').addEventListener('click',()=>{projection.rotate([-138,-36]);zoom=1;resize()});
+ new ResizeObserver(resize).observe(mapEl);resize();
+ fetch('assets/globe/countries-110m.json').then(response=>{if(!response.ok)throw Error('Geography unavailable');return response.json()}).then(data=>{land.datum(topojson.feature(data,data.objects.land));borders.datum(topojson.mesh(data,data.objects.countries,(a,b)=>a!==b));draw()}).catch(()=>{document.getElementById('map-error').style.display='block'});
+ return {resize};
+}
+try{map=setupGlobe()}catch(error){document.getElementById('map-error').style.display='block'}
 
 function update(year){
  selected=year;label.textContent=year==='all'?'すべての年':year+'年';
@@ -298,7 +289,7 @@ function update(year){
  if(year!=='all'){range.value=years.indexOf(Number(year));range.setAttribute('aria-valuetext',year+'年')}
  const visible=trips.map((t,i)=>({...t,index:i})).filter(t=>year==='all'||t.year===Number(year));
  count.textContent=' · '+visible.length+'か所';cards.replaceChildren();renderPhotoWall(visible);if(!visible.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='この年の旅行記録はまだありません。';cards.append(empty)}
- if(map)map.closePopup();
+
  visible.forEach(t=>{
    const card=document.createElement('button');card.type='button';card.className='trip';card.setAttribute('aria-label',t.place+'の写真を見る');
    const strip=document.createElement('div');strip.className='trip-photos';if(t.photos.length<3)strip.style.gridTemplateColumns='repeat('+t.photos.length+',1fr)';t.photos.slice(0,3).forEach(src=>{const pic=document.createElement('img');pic.src=src;pic.alt='';pic.loading='lazy';strip.append(pic)});
@@ -309,12 +300,11 @@ function update(year){
    body.append(meta,title,desc);card.append(strip,body);card.onclick=()=>openViewer(t,0,card.querySelector('img'));cards.append(card);
 
  });
- if(map)resetBubbles(visible);
+ resetBubbles(visible);
 }
 buttons.forEach(b=>b.addEventListener('click',()=>update(b.dataset.year)));
 range.addEventListener('input',()=>update(years[range.value]));
-document.getElementById('japan').addEventListener('click',()=>map&&map.flyTo([36.4,138],5,{duration:.35}));
-document.getElementById('world').addEventListener('click',()=>map&&map.flyTo([25,30],2,{duration:.35}));
+
 /* 年しか分からない記録は年だけ表示。 */
 const dialog=document.getElementById('photo-dialog'),viewerImage=document.getElementById('viewer-image'),viewerTitle=document.getElementById('viewer-title'),viewerDate=document.getElementById('viewer-date'),viewerCounter=document.getElementById('viewer-counter'),viewerClock=document.getElementById('viewer-clock'),viewerClockLabel=document.getElementById('viewer-clock-label'),viewerClose=document.getElementById('viewer-close');
 const motionReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
