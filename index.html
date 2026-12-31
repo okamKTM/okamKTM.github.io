@@ -314,7 +314,7 @@ function rotateBubble(){
 }
 function resetBubbles(visible){
  bubbleGeneration++;clearInterval(bubbleTimer);clearInterval(photoTimer);cancelAnimationFrame(bubbleFrame);lastBubbleTime=0;bubbles.forEach(item=>item.button.remove());bubbleLines.replaceChildren();bubbles.clear();bubbleCandidates=visible.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));
- const eligible=bubbleCandidates.filter(t=>map?.isVisible(t));const shuffled=eligible.sort(()=>Math.random()-.5);shuffled.slice(0,16).forEach((t,slot)=>makeBubble(t,slot,false));
+ const eligible=bubbleCandidates.filter(t=>map?.isVisible(t));const shuffled=eligible.sort(()=>Math.random()-.5);shuffled.slice(0,10).forEach((t,slot)=>makeBubble(t,slot,false));
  positionBubbles();if(!bubbleMotion.matches){bubbleTimer=setInterval(rotateBubble,6000);photoTimer=setInterval(advanceBubblePhotos,2000);animateBubbleLines()}
 }
 function advanceBubblePhotos(){
