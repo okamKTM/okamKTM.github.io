@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="旅行先と写真を地図や年ごとにまとめた記録。">
-<title>旅行記録 | Yuk!</title>
+<title>Travel notes</title>
 
 
 <style>
@@ -174,16 +174,25 @@ body{background:radial-gradient(ellipse at 18% 12%,rgba(124,80,189,.49),transpar
 .map-area{background:radial-gradient(ellipse at 25% 20%,rgba(124,80,180,.31),transparent 48%),radial-gradient(ellipse at 80% 65%,rgba(47,155,130,.22),transparent 47%),radial-gradient(ellipse at 50% 42%,#35476c,#18243f 76%)}
 .photo-pin-inner{overflow:hidden}.photo-pin-inner::after{z-index:3}.photo-pin-inner img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);opacity:0;transition:opacity .4s ease;object-fit:cover}.photo-pin-inner img.is-active{opacity:1}
 @media(prefers-reduced-motion:reduce){.photo-pin-inner img{transition:none}}
+/* Aurora, glass clock, and multicoloured bubbles. */
+body{background:radial-gradient(ellipse at 15% 15%,rgba(127,76,215,.7),transparent 39rem),radial-gradient(ellipse at 86% 18%,rgba(38,194,151,.45),transparent 34rem),radial-gradient(ellipse at 50% 56%,rgba(142,63,190,.36),transparent 38rem),radial-gradient(ellipse at 17% 85%,rgba(34,145,132,.25),transparent 40rem),linear-gradient(155deg,#10172d,#29235a 48%,#102d38);background-attachment:fixed}
+.map-area{background:radial-gradient(ellipse at 24% 18%,rgba(158,81,217,.46),transparent 48%),radial-gradient(ellipse at 80% 72%,rgba(37,190,152,.36),transparent 49%),radial-gradient(ellipse at 50% 42%,#32446a,#151d37 78%)}
+.clock-block{padding:10px 17px;border:1px solid rgba(255,255,255,.45);border-radius:18px;background:linear-gradient(135deg,rgba(255,255,255,.23),rgba(206,228,255,.07) 60%,rgba(164,119,238,.12));box-shadow:inset 0 1px 2px rgba(255,255,255,.45),0 8px 28px rgba(5,10,35,.22);backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35)}
+.clock-block time{font-size:clamp(1.3rem,2.4vw,1.9rem);font-weight:600;letter-spacing:.04em}.clock-label,.clock-zone{color:#e5e8ff}
+.brand{font-family:system-ui,-apple-system,sans-serif;font-style:normal;font-size:1.2rem;letter-spacing:.02em}
+.float-bubble .photo-pin-inner{background:linear-gradient(145deg,hsl(var(--bubble-hue) 95% 93% / .9),hsl(var(--bubble-hue) 85% 72% / .42) 45%,hsl(calc(var(--bubble-hue) + 35) 70% 55% / .45));border-color:hsl(var(--bubble-hue) 100% 90% / .9);box-shadow:inset 0 2px 5px rgba(255,255,255,.95),inset 0 -8px 13px hsl(var(--bubble-hue) 80% 45% / .45),0 6px 20px hsl(var(--bubble-hue) 85% 50% / .25)}
+.terrain-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.globe-svg{position:relative;z-index:1}.has-terrain .globe-ocean{fill:transparent}.has-terrain .globe-land{fill:transparent;stroke:transparent}.has-terrain .globe-graticule{stroke:rgba(240,248,255,.12)}.has-terrain .globe-border{stroke:rgba(245,249,255,.22)}
+@media(max-width:520px){.clock-block{padding:8px 11px;border-radius:14px}.clock-block time{font-size:1.22rem}.top{gap:8px}.brand{font-size:1rem}}
 </style>
 </head>
 <body>
-<header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><div class="clock-block" aria-label="日本の現在時刻"><span class="clock-label">JAPAN TIME</span><time id="live-clock">--:--:--</time><span class="clock-zone">JST</span></div></header>
+<header class="top"><a class="brand" href="./">Travel notes</a><div class="clock-block" aria-label="日本の現在時刻"><span class="clock-label">JAPAN TIME</span><time id="live-clock">--:--:--</time><span class="clock-zone">JST</span></div></header>
 <main>
-<section class="intro"><div><h1>旅行記録</h1></div></section>
+
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
 <div class="map-head"><div><h2 id="map-title">地球儀</h2></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button><button class="small-btn" id="globe-in" type="button" aria-label="地球儀を拡大">＋</button><button class="small-btn" id="globe-out" type="button" aria-label="地球儀を縮小">−</button></div></div>
-<div class="map-area"><div id="map" aria-label="回転できる地球儀"></div><div class="bubble-layer" id="bubble-layer"><svg class="bubble-lines" aria-hidden="true"></svg></div><div class="globe-credit">地理データ © <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></div><div class="map-hint">ドラッグで移動・回転 ／ ホイールで拡大・縮小</div><div class="map-error" id="map-error">地球儀を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
+<div class="map-area"><div id="map" aria-label="回転できる地球儀"></div><div class="bubble-layer" id="bubble-layer"><svg class="bubble-lines" aria-hidden="true"></svg></div><div class="globe-credit">地球画像 NASA / <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></div><div class="map-hint">ドラッグで移動・回転 ／ ホイールで拡大・縮小</div><div class="map-error" id="map-error">地球儀を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
 <div class="timeline"><div class="timeline-top"><span class="timeline-title">年 <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
 <label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="0" step="1">
 <div class="years"></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button></div></div>
@@ -278,13 +287,14 @@ const mapEl=document.getElementById('map'),cards=document.getElementById('cards'
 let map=null,selected='all',bubbleCandidates=[],bubbleGeneration=0,bubbleTimer=null,photoTimer=null,lastBubbleTime=0;
 const bubbleMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const bubbleLayer=document.getElementById('bubble-layer');
-const bubbleSlots=[{x:.04,y:.12},{x:.33,y:.04},{x:.66,y:.09},{x:.95,y:.16},{x:.16,y:.4},{x:.43,y:.31},{x:.73,y:.38},{x:.96,y:.53},{x:.04,y:.71},{x:.3,y:.8},{x:.58,y:.68},{x:.87,y:.84}];
+const bubbleSlots=[{x:.04,y:.12},{x:.33,y:.04},{x:.66,y:.09},{x:.95,y:.16},{x:.16,y:.4},{x:.43,y:.31},{x:.73,y:.38},{x:.96,y:.53},{x:.04,y:.71},{x:.3,y:.8},{x:.58,y:.68},{x:.87,y:.84},{x:.15,y:.23},{x:.52,y:.19},{x:.28,y:.59},{x:.79,y:.65}];
 const bubbleLines=bubbleLayer.querySelector('.bubble-lines');
 let bubbleFrame=0;
 const bubbles=new Map();
 function makeBubble(t,slot,animate=true){
  const button=document.createElement('button');button.type='button';button.className='float-bubble';button.title=t.place;button.setAttribute('aria-label',t.year+'年 '+t.place+'の写真を見る');
  button.style.setProperty('--duration',(5+slot*.8)+'s');button.style.setProperty('--delay',(-slot*1.4)+'s');
+ const hues=[183,202,226,254,277,302,331,24,48,92,145,169,216,288,346,68];button.style.setProperty('--bubble-hue',hues[(t.index*7+slot)%hues.length]);
  const inner=document.createElement('span');inner.className='photo-pin-inner';inner.style.display='block';
  const photos=[document.createElement('img'),document.createElement('img')];photos.forEach(image=>{image.alt='';inner.append(image)});
  let start=Math.max(0,t.photos.indexOf(t.img));photos[0].src=t.photos[start];photos[0].className='is-active';button.append(inner);
@@ -304,7 +314,7 @@ function rotateBubble(){
 }
 function resetBubbles(visible){
  bubbleGeneration++;clearInterval(bubbleTimer);clearInterval(photoTimer);cancelAnimationFrame(bubbleFrame);lastBubbleTime=0;bubbles.forEach(item=>item.button.remove());bubbleLines.replaceChildren();bubbles.clear();bubbleCandidates=visible.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));
- const eligible=bubbleCandidates.filter(t=>map?.isVisible(t));const shuffled=eligible.sort(()=>Math.random()-.5);shuffled.slice(0,12).forEach((t,slot)=>makeBubble(t,slot,false));
+ const eligible=bubbleCandidates.filter(t=>map?.isVisible(t));const shuffled=eligible.sort(()=>Math.random()-.5);shuffled.slice(0,16).forEach((t,slot)=>makeBubble(t,slot,false));
  positionBubbles();if(!bubbleMotion.matches){bubbleTimer=setInterval(rotateBubble,6000);photoTimer=setInterval(advanceBubblePhotos,2000);animateBubbleLines()}
 }
 function advanceBubblePhotos(){
@@ -352,12 +362,31 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!bubbleMo
 bubbleMotion.addEventListener('change',()=>update(selected));
 function setupGlobe(){
  if(!window.d3 || !window.topojson)throw new Error('Geography libraries unavailable');
+ const canvas=document.createElement('canvas');canvas.className='terrain-canvas';canvas.setAttribute('aria-hidden','true');mapEl.append(canvas);
  const svg=d3.select(mapEl).append('svg').attr('class','globe-svg').attr('role','img').attr('aria-label','ドラッグで回転できる地球儀');
  const defs=svg.append('defs');const gradient=defs.append('radialGradient').attr('id','ocean-gradient').attr('cx','35%').attr('cy','28%').attr('r','70%');
  gradient.append('stop').attr('offset','0%').attr('stop-color','#b4d8e7');gradient.append('stop').attr('offset','48%').attr('stop-color','#51819f');gradient.append('stop').attr('offset','100%').attr('stop-color','#1a385c');
  let projection=d3.geoOrthographic().rotate([-138,-36]).clipAngle(90),mode='globe',japanFeature=null,panX=0,panY=0;const path=d3.geoPath().projection(projection);
  const ocean=svg.append('path').attr('class','globe-ocean').datum({type:'Sphere'});const graticule=svg.append('path').attr('class','globe-graticule').datum(d3.geoGraticule10());const land=svg.append('path').attr('class','globe-land');const borders=svg.append('path').attr('class','globe-border');
- let zoom=1;function draw(){ocean.attr('d',path);graticule.attr('d',path);land.attr('d',path);borders.attr('d',path);positionBubbles()}
+ let zoom=1,texturePixels=null,textureWidth=0,textureHeight=0,rasterPending=false;
+ function paintTerrain(){
+  rasterPending=false;if(!texturePixels)return;
+  const width=mapEl.clientWidth,height=mapEl.clientHeight;if(!width||!height)return;
+  const scale=Math.min(1,720/width),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  const ctx=canvas.getContext('2d'),frame=ctx.createImageData(w,h),pixels=frame.data,center=projection.translate(),radius=projection.scale();
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const sx=(x+.5)/scale,sy=(y+.5)/scale;
+   if(mode==='globe'&&Math.hypot(sx-center[0],sy-center[1])>radius)continue;
+   const coordinate=projection.invert([sx,sy]);if(!coordinate||!Number.isFinite(coordinate[0])||!Number.isFinite(coordinate[1])||Math.abs(coordinate[1])>90)continue;
+   const longitude=((coordinate[0]+180)%360+360)%360,tx=Math.min(textureWidth-1,Math.floor(longitude/360*textureWidth)),ty=Math.max(0,Math.min(textureHeight-1,Math.floor((90-coordinate[1])/180*textureHeight)));
+   const source=(ty*textureWidth+tx)*4,target=(y*w+x)*4;pixels[target]=texturePixels[source];pixels[target+1]=texturePixels[source+1];pixels[target+2]=texturePixels[source+2];pixels[target+3]=255;
+  }
+  ctx.putImageData(frame,0,0);mapEl.classList.add('has-terrain');
+ }
+ function scheduleTerrain(){if(texturePixels&&!rasterPending){rasterPending=true;requestAnimationFrame(paintTerrain)}}
+ const earthImage=new Image();earthImage.onload=()=>{try{const buffer=document.createElement('canvas');buffer.width=earthImage.naturalWidth;buffer.height=earthImage.naturalHeight;const context=buffer.getContext('2d',{willReadFrequently:true});context.drawImage(earthImage,0,0);textureWidth=buffer.width;textureHeight=buffer.height;texturePixels=context.getImageData(0,0,textureWidth,textureHeight).data;scheduleTerrain()}catch(error){console.warn('地形画像を読み込めませんでした',error)}};earthImage.src='assets/globe/earth-blue-marble.jpg';
+ function draw(){ocean.attr('d',path);graticule.attr('d',path);land.attr('d',path);borders.attr('d',path);positionBubbles();scheduleTerrain()}
  function resize(){const width=mapEl.clientWidth,height=mapEl.clientHeight;svg.attr('viewBox',`0 0 ${width} ${height}`);
   if(mode==='japan'&&japanFeature){projection=d3.geoMercator().fitExtent([[width*.08,height*.08],[width*.92,height*.89]],{type:'MultiPoint',coordinates:[[122.5,24],[146.5,46]]});const base=projection.translate();projection.scale(projection.scale()*zoom).translate([width/2+(base[0]-width/2)*zoom+panX,height/2+(base[1]-height/2)*zoom+panY]);path.projection(projection)}
   else projection.translate([width/2,height/2]).scale(Math.min(width,height)*.42*zoom);
