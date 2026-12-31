@@ -131,21 +131,30 @@ body{background:radial-gradient(ellipse at 83% 3%,rgba(241,177,157,.38),transpar
 .viewer-close,.viewer-nav,.viewer-zoom{background:rgba(99,102,155,.35);border-color:rgba(232,232,255,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background-color .24s ease,transform .24s ease}
 .viewer-close:hover,.viewer-nav:hover,.viewer-zoom:hover{background:rgba(144,146,196,.5)}
 @media(prefers-reduced-motion:reduce){.small-btn,.year-btn,.wall-close,.wall-toggle,.trip,.viewer-close,.viewer-nav,.viewer-zoom{transition:none}}
+
+/* Quiet glass surfaces and a single system typeface. */
+body,.intro h1,.stories h2,.current-year,.clock-label,.clock-zone,.clock-block time,.viewer-clock time{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;font-style:normal}
+.intro h1,.stories h2{font-weight:600;letter-spacing:.02em}
+.map-shell,.trip,.photo-wall{border-radius:20px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.small-btn,.year-btn,.wall-toggle,.wall-close{border-radius:999px}
+.trip{transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.trip:hover{transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){.trip{transition:none}}
 </style>
 </head>
 <body>
 <header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><div class="clock-block" aria-label="日本の現在時刻"><span class="clock-label">JAPAN TIME</span><time id="live-clock">--:--:--</time><span class="clock-zone">JST</span></div></header>
 <main>
-<section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅行記録</h1><p>訪れた場所と写真を記録しています。</p></div><div class="demo">地図のピンは旅先のおおよその位置を示しています。</div></section>
+<section class="intro"><div><h1>旅行記録</h1></div><div class="demo">地図のピンは旅先のおおよその位置を示しています。</div></section>
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
-<div class="map-head"><div><h2 id="map-title">地図から探す</h2><p>写真を押すと、その場所の記録が開きます。</p></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button></div></div>
-<div class="map-area"><div id="map" aria-label="旅先の地図"></div><div class="map-hint">地図を動かす・拡大する ／ 写真を押す</div><div class="map-error" id="map-error">地図を読み込めませんでした。下の「旅行先一覧」から記録を選べます。</div></div>
-<div class="timeline"><div class="timeline-top"><span class="timeline-title">年ごとに見る <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
+<div class="map-head"><div><h2 id="map-title">地図から探す</h2></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button></div></div>
+<div class="map-area"><div id="map" aria-label="旅先の地図"></div><div class="map-hint">地図を動かす・拡大する ／ 写真を押す</div><div class="map-error" id="map-error">地図を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
+<div class="timeline"><div class="timeline-top"><span class="timeline-title">年 <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
 <label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="0" step="1">
 <div class="years"></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button></div></div>
 </section>
-<section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><div class="eyebrow">TRAVEL NOTES</div><h2 id="stories-title">旅行先一覧</h2><p>旅先を選ぶと写真が開きます。</p></div></div><div class="cards" id="cards"></div></section>
+<section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><h2 id="stories-title">旅の記録</h2></div></div><div class="cards" id="cards"></div></section>
 <footer class="foot"><span>Yuk! travel notes.</span><a href="https://github.com/uKitHub">GitHub プロフィール</a></footer>
 </div></main>
 <button class="wall-toggle" id="wall-toggle" type="button" aria-controls="photo-wall" aria-expanded="false">写真一覧 ↑</button>
@@ -241,8 +250,8 @@ function update(year){
 }
 buttons.forEach(b=>b.addEventListener('click',()=>update(b.dataset.year)));
 range.addEventListener('input',()=>update(years[range.value]));
-document.getElementById('japan').addEventListener('click',()=>map&&map.flyTo([36.4,138],5,{duration:.8}));
-document.getElementById('world').addEventListener('click',()=>map&&map.flyTo([25,30],2,{duration:.8}));
+document.getElementById('japan').addEventListener('click',()=>map&&map.flyTo([36.4,138],5,{duration:.35}));
+document.getElementById('world').addEventListener('click',()=>map&&map.flyTo([25,30],2,{duration:.35}));
 /* 年しか分からない記録は年だけ表示。 */
 const dialog=document.getElementById('photo-dialog'),viewerImage=document.getElementById('viewer-image'),viewerTitle=document.getElementById('viewer-title'),viewerDate=document.getElementById('viewer-date'),viewerCounter=document.getElementById('viewer-counter'),viewerClock=document.getElementById('viewer-clock'),viewerClockLabel=document.getElementById('viewer-clock-label'),viewerClose=document.getElementById('viewer-close');
 const motionReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -250,7 +259,7 @@ let viewerOpen=false,viewerTrip=null,viewerIndex=0,viewerOrigin=null,viewerFocus
 
 const fullDate=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function setPhotoTime(t){
- cancelAnimationFrame(clockFrame);const target=t.times?new Date(t.times[viewerIndex]):null;const started=performance.now();const now=Date.now();const duration=motionReduced.matches?0:900;
+ cancelAnimationFrame(clockFrame);const target=t.times?new Date(t.times[viewerIndex]):null;const started=performance.now();const now=Date.now();const duration=motionReduced.matches?0:320;
  viewerClockLabel.textContent=target?'撮影日時（日本時間）':'撮影年（時刻は未登録）';
  function draw(p){if(target){const stamp=new Date(now+(target.getTime()-now)*p);viewerClock.textContent=fullDate.format(stamp);clock.textContent=japanTime.format(stamp)}else{const year=Math.round(new Date(now).getFullYear()+(t.year-new Date(now).getFullYear())*p);viewerClock.textContent=year+'年';clock.textContent=year+'年'}}
  function tick(at){if(!viewerOpen)return;let p=duration?Math.min((at-started)/duration,1):1;draw(1-Math.pow(1-p,3));if(p<1)clockFrame=requestAnimationFrame(tick)}clockFrame=requestAnimationFrame(tick)
@@ -260,7 +269,7 @@ function updateViewer(){setZoom(false);viewerImage.src=viewerTrip.photos[viewerI
  viewerTitle.textContent=place;
  viewerDate.textContent=viewerTrip.times?fullDate.format(new Date(viewerTrip.times[viewerIndex])):viewerTrip.year+'年';
  viewerCounter.textContent=(viewerIndex+1)+' / '+viewerTrip.photos.length;setPhotoTime(viewerTrip)}
-function animatePhoto(from,to,container){if(motionReduced.matches||!from||!to||!from.width||!from.height||!to.width||!to.height)return;const ghost=document.createElement('img');ghost.src=viewerImage.src;ghost.alt='';ghost.className='photo-ghost';container.append(ghost);const frames=[from,to].map(r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:1}));let anim=ghost.animate(frames,{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});anim.onfinish=()=>ghost.remove();anim.oncancel=()=>ghost.remove()}
+function animatePhoto(from,to,container){if(motionReduced.matches||!from||!to||!from.width||!from.height||!to.width||!to.height)return;const ghost=document.createElement('img');ghost.src=viewerImage.src;ghost.alt='';ghost.className='photo-ghost';container.append(ghost);const frames=[from,to].map(r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:1}));let anim=ghost.animate(frames,{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});anim.onfinish=()=>ghost.remove();anim.oncancel=()=>ghost.remove()}
 function openViewer(t,index,origin){viewerTrip=t;viewerIndex=index;viewerOrigin=origin;viewerFocus=document.activeElement;viewerOpen=true;updateViewer();const from=origin?.getBoundingClientRect();dialog.showModal();viewerClose.focus();requestAnimationFrame(()=>animatePhoto(from,viewerImage.getBoundingClientRect(),dialog))}
 function closeViewer(){if(!viewerOpen)return;cancelAnimationFrame(clockFrame);const from=viewerImage.getBoundingClientRect();const to=viewerOrigin?.isConnected?viewerOrigin.getBoundingClientRect():null;dialog.close();animatePhoto(from,to,document.body);viewerOpen=false;setZoom(false);updateClock();viewerFocus?.focus()}
 function movePhoto(step){viewerIndex=(viewerIndex+step+viewerTrip.photos.length)%viewerTrip.photos.length;updateViewer()}
