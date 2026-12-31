@@ -136,16 +136,16 @@ body{background:radial-gradient(ellipse at 83% 3%,rgba(241,177,157,.38),transpar
 <body>
 <header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><div class="clock-block" aria-label="日本の現在時刻"><span class="clock-label">JAPAN TIME</span><time id="live-clock">--:--:--</time><span class="clock-zone">JST</span></div></header>
 <main>
-<section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅行記録</h1><p>訪れた場所と写真を記録しています。</p></div><div class="demo">北海道と大阪・万博以外の場所・年代・写真は仮のサンプルです。</div></section>
+<section class="intro"><div><div class="eyebrow">A PERSONAL TRAVEL MAP</div><h1>旅行記録</h1><p>訪れた場所と写真を記録しています。</p></div><div class="demo">地図のピンは旅先のおおよその位置を示しています。</div></section>
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
 <div class="map-head"><div><h2 id="map-title">地図から探す</h2><p>写真を押すと、その場所の記録が開きます。</p></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button></div></div>
 <div class="map-area"><div id="map" aria-label="旅先の地図"></div><div class="map-hint">地図を動かす・拡大する ／ 写真を押す</div><div class="map-error" id="map-error">地図を読み込めませんでした。下の「旅行先一覧」から記録を選べます。</div></div>
 <div class="timeline"><div class="timeline-top"><span class="timeline-title">年ごとに見る <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
-<label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="2022" max="2026" value="2026" step="1" aria-valuetext="2026年">
-<div class="years"><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button><button type="button" class="year-btn" data-year="2022" aria-pressed="false">2022</button><button type="button" class="year-btn" data-year="2023" aria-pressed="false">2023</button><button type="button" class="year-btn" data-year="2024" aria-pressed="false">2024</button><button type="button" class="year-btn" data-year="2025" aria-pressed="false">2025</button><button type="button" class="year-btn" data-year="2026" aria-pressed="false">2026</button></div></div>
+<label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="0" step="1">
+<div class="years"></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button></div></div>
 </section>
-<section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><div class="eyebrow">TRAVEL NOTES</div><h2 id="stories-title">旅行先一覧</h2><p>写真を選ぶと地図上の場所を表示します。</p></div><p>一部サンプル</p></div><div class="cards" id="cards"></div></section>
+<section class="stories" aria-labelledby="stories-title"><div class="stories-head"><div><div class="eyebrow">TRAVEL NOTES</div><h2 id="stories-title">旅行先一覧</h2><p>旅先を選ぶと写真が開きます。</p></div></div><div class="cards" id="cards"></div></section>
 <footer class="foot"><span>Yuk! travel notes.</span><a href="https://github.com/uKitHub">GitHub プロフィール</a></footer>
 </div></main>
 <button class="wall-toggle" id="wall-toggle" type="button" aria-controls="photo-wall" aria-expanded="false">写真一覧 ↑</button>
@@ -158,79 +158,108 @@ body{background:radial-gradient(ellipse at 83% 3%,rgba(241,177,157,.38),transpar
 <div class="viewer-info"><div><h2 id="viewer-title"></h2><p id="viewer-date"></p></div><span class="viewer-counter" id="viewer-counter"></span></div></div></dialog>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-/* サンプルの旅行データ。写真・場所・年をあとから変更できます。 */
-const images={
- mountain:'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80',
- japan:'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80',
- sea:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
- nature:'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=800&q=80',
- city:'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=800&q=80',
- forest:'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80',
- europe:'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
- sunset:'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=800&q=80'
-};
+// 地図には地域の代表点を使用。times は写真順の日本時間。
 const trips=[
- {year:2022,place:'北海道',region:'日本',lat:43.5,lng:142.0,img:'assets/hokkaido-2022/04.jpg',photos:['assets/hokkaido-2022/01.jpg','assets/hokkaido-2022/02.jpg','assets/hokkaido-2022/03.jpg','assets/hokkaido-2022/04.jpg'],sample:false},
- {year:2024,place:'京都',region:'日本',lat:35.01,lng:135.77,img:images.japan},
- {year:2024,place:'金沢',region:'日本',lat:36.56,lng:136.65,img:images.city},
- {year:2024,place:'パリ',region:'フランス',lat:48.86,lng:2.35,img:images.europe},
- {year:2025,place:'大阪・万博',region:'日本',lat:34.69,lng:135.50,img:'assets/expo-2025/expo-01.jpg',photos:['assets/expo-2025/expo-01.jpg','assets/expo-2025/expo-02.jpg','assets/expo-2025/expo-03.jpg'],sample:false},
- {year:2025,place:'日光',region:'日本',lat:36.75,lng:139.60,img:images.forest},
- {year:2025,place:'大分',region:'日本',lat:33.24,lng:131.61,img:images.mountain},
- {year:2025,place:'鎌倉',region:'日本',lat:35.32,lng:139.55,img:images.sea},
- {year:2025,place:'バリ島',region:'インドネシア',lat:-8.41,lng:115.19,img:images.sea},
- {year:2026,place:'富山',region:'日本',lat:36.70,lng:137.21,img:images.mountain},
- {year:2026,place:'那須',region:'日本',lat:37.07,lng:140.00,img:images.forest},
- {year:2026,place:'沖縄',region:'日本',lat:26.21,lng:127.68,img:images.sea},
- {year:2026,place:'シンガポール',region:'シンガポール',lat:1.29,lng:103.85,img:images.city},
- {year:2026,place:'ニューヨーク',region:'アメリカ',lat:40.71,lng:-74.01,img:images.sunset}
+ {"year": 2017, "place": "高知", "region": "日本", "lat": 33.5, "lng": 133.5, "img": "assets/kochi-2017/01.jpg", "photos": ["assets/kochi-2017/01.jpg", "assets/kochi-2017/02.jpg", "assets/kochi-2017/03.jpg"], "places": ["桂浜", "桂浜", "ひろめ市場"]},
+ {"year": 2020, "place": "福島", "region": "日本", "lat": 37.7, "lng": 140.3, "img": "assets/fukushima-2020/01.jpg", "photos": ["assets/fukushima-2020/01.jpg", "assets/fukushima-2020/02.jpg", "assets/fukushima-2020/03.jpg"], "times": ["2020-08-21T15:49+09:00", "2020-08-21T15:57+09:00", "2020-08-21T16:11+09:00"]},
+ {"year": 2020, "place": "山形", "region": "日本", "lat": 37.9, "lng": 140.1, "img": "assets/yamagata-2020/01.jpg", "photos": ["assets/yamagata-2020/01.jpg", "assets/yamagata-2020/02.jpg"], "times": ["2020-08-21T21:06+09:00", "2020-08-22T18:48+09:00"]},
+ {"year": 2020, "place": "日光", "region": "日本", "lat": 36.7, "lng": 139.5, "img": "assets/nikko-2020/01.jpg", "photos": ["assets/nikko-2020/01.jpg", "assets/nikko-2020/02.jpg", "assets/nikko-2020/03.jpg", "assets/nikko-2020/04.jpg"], "times": ["2020-10-24T13:51+09:00", "2020-10-24T14:11+09:00", "2020-10-24T15:08+09:00", "2020-10-24T15:13+09:00"]},
+ {"year": 2020, "place": "京都", "region": "日本", "lat": 35.0, "lng": 135.7, "img": "assets/kyoto-2020/01.jpg", "photos": ["assets/kyoto-2020/01.jpg", "assets/kyoto-2020/02.jpg", "assets/kyoto-2020/03.jpg", "assets/kyoto-2020/04.jpg"], "times": ["2020-11-28T12:34+09:00", "2020-11-28T12:51+09:00", "2020-11-28T18:24+09:00", "2020-11-29T10:09+09:00"]},
+ {"year": 2020, "place": "兵庫・大阪", "region": "日本", "lat": 34.8, "lng": 135.3, "img": "assets/hyogo-osaka-2020/01.jpg", "photos": ["assets/hyogo-osaka-2020/01.jpg", "assets/hyogo-osaka-2020/02.jpg", "assets/hyogo-osaka-2020/03.jpg", "assets/hyogo-osaka-2020/04.jpg"], "times": ["2020-12-26T20:49+09:00", "2020-12-26T20:59+09:00", "2020-12-27T12:24+09:00", "2020-12-30T19:29+09:00"], "places": ["兵庫", "兵庫", "兵庫", "大阪"]},
+ {year:2022,place:'北海道',region:'日本',lat:43.5,lng:142.0,img:'assets/hokkaido-2022/04.jpg',photos:['assets/hokkaido-2022/01.jpg','assets/hokkaido-2022/02.jpg','assets/hokkaido-2022/03.jpg','assets/hokkaido-2022/04.jpg']},
+ {year:2025,place:'大阪・万博',region:'日本',lat:34.69,lng:135.50,img:'assets/expo-2025/expo-01.jpg',photos:['assets/expo-2025/expo-01.jpg','assets/expo-2025/expo-02.jpg','assets/expo-2025/expo-03.jpg']},
 ];
-/* 各旅行の写真は photos に複数追加できます。現在は風景写真のサンプルです。 */
-trips.forEach((trip,index)=>{const extra=[images.nature,images.japan,images.mountain,images.sea,images.forest,images.sunset,images.city,images.europe];trip.photos=trip.photos||[trip.img,extra[(index+2)%extra.length],extra[(index+5)%extra.length]]});
+const years=[...new Set(trips.map(t=>t.year))].sort((a,b)=>a-b);
+const slider=document.getElementById('year-range');
+slider.max=years.length-1;
+slider.value=slider.max;
+slider.setAttribute('aria-valuetext',years.at(-1)+'年');
+for(const year of years){
+ const tick=document.createElement('span');
+ tick.textContent=year;
+ document.querySelector('.years').append(tick);
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='year-btn';
+ button.dataset.year=year;
+ button.textContent=year;
+ document.querySelector('.filter-bar').append(button);
+}
 const mapEl=document.getElementById('map'),cards=document.getElementById('cards'),range=document.getElementById('year-range'),label=document.getElementById('year-label'),count=document.getElementById('count'),buttons=[...document.querySelectorAll('.year-btn')];
 let map=null,markers=[],selected='all';
 if(window.L){
- map=L.map('map',{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([33,115],3);
+ map=L.map('map',{scrollWheelZoom:false,worldCopyJump:true,zoomControl:true}).setView([39,138],5);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
 }else{mapEl.style.display='none';document.getElementById('map-error').style.display='block'}
-function focusTrip(index){const t=trips[index],m=markers[index];if(map&&m){map.flyTo([t.lat,t.lng],Math.max(map.getZoom(),6),{duration:.8});m.openPopup();mapEl.scrollIntoView({behavior:'smooth',block:'center'})}}
+// 近接するピンを画面上で離し、代表点と線で結ぶ。
+const guides=map && L.layerGroup().addTo(map);
+function arrangePins(){
+ guides.clearLayers();
+ const used=[];
+ const size=map.getSize();
+ markers.forEach((marker,i)=>{
+  const origin=L.latLng(trips[i].lat,trips[i].lng);
+  const point=map.latLngToContainerPoint(origin);
+  let best=point,score=Infinity;
+  for(let x=-14;x<=14;x++)for(let y=-14;y<=14;y++){
+   const p=point.add([x*16,y*16]);
+   if(used.some(q=>Math.abs(p.x-q.x)<73 && Math.abs(p.y-q.y)<81))continue;
+   const outside=p.x<38||p.x>size.x-38||p.y<80||p.y>size.y-60;
+   const cost=p.distanceTo(point)+(outside && point.x>=0 && point.x<=size.x && point.y>=0 && point.y<=size.y?350:0);
+   if(cost<score){best=p;score=cost}
+  }
+  used.push(best);
+  const end=map.containerPointToLatLng(best);
+  marker.setLatLng(end);
+  if(best!==point && !best.equals(point)){
+   L.polyline([origin,end],{color:'#514a99',weight:2,interactive:false}).addTo(guides);
+   L.circleMarker(origin,{radius:3,color:'#514a99',fillOpacity:1,interactive:false}).addTo(guides);
+  }
+ });
+}
+if(map)map.on('moveend',arrangePins);
 function update(year){
  selected=year;label.textContent=year==='all'?'すべての年':year+'年';
  buttons.forEach(b=>{let active=b.dataset.year===String(year);b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
- if(year!=='all'){range.value=year;range.setAttribute('aria-valuetext',year+'年')}
+ if(year!=='all'){range.value=years.indexOf(Number(year));range.setAttribute('aria-valuetext',year+'年')}
  const visible=trips.map((t,i)=>({...t,index:i})).filter(t=>year==='all'||t.year===Number(year));
  count.textContent=' · '+visible.length+'か所';cards.replaceChildren();renderPhotoWall(visible);if(!visible.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='この年の旅行記録はまだありません。';cards.append(empty)}
  if(map){markers.forEach(m=>m&&map.removeLayer(m));markers=[];map.closePopup()}
  visible.forEach(t=>{
-   const card=document.createElement('button');card.type='button';card.className='trip';card.setAttribute('aria-label',t.place+(t.sample===false?'':'のサンプル')+'の記録を地図で見る');
-   const strip=document.createElement('div');strip.className='trip-photos';t.photos.slice(0,3).forEach(src=>{const pic=document.createElement('img');pic.src=src;pic.alt='';pic.loading='lazy';strip.append(pic)});
+   const card=document.createElement('button');card.type='button';card.className='trip';card.setAttribute('aria-label',t.place+'の写真を見る');
+   const strip=document.createElement('div');strip.className='trip-photos';if(t.photos.length<3)strip.style.gridTemplateColumns='repeat('+t.photos.length+',1fr)';t.photos.slice(0,3).forEach(src=>{const pic=document.createElement('img');pic.src=src;pic.alt='';pic.loading='lazy';strip.append(pic)});
    const body=document.createElement('div');body.className='trip-body';
-   const meta=document.createElement('div');meta.className='trip-meta';meta.textContent=t.year+' · '+t.region+(t.sample===false?'':' / サンプル');
+   const meta=document.createElement('div');meta.className='trip-meta';meta.textContent=t.year+' · '+t.region;
    const title=document.createElement('h3');title.textContent=t.place;
-   const desc=document.createElement('div');desc.className='trip-desc';desc.textContent=(t.sample===false?'写真 ':'サンプル写真 ')+t.photos.length+'枚 · 地図で見る';
+   const desc=document.createElement('div');desc.className='trip-desc';desc.textContent='写真 '+t.photos.length+'枚 · 写真を見る';
    body.append(meta,title,desc);card.append(strip,body);card.onclick=()=>openViewer(t,0,card.querySelector('img'));cards.append(card);
    if(map){const icon=L.divIcon({className:'photo-pin',html:'<div class="photo-pin-inner"><img src="'+t.img+'" alt=""></div>',iconSize:[66,70],iconAnchor:[33,76],popupAnchor:[0,-76]});
-   const marker=L.marker([t.lat,t.lng],{icon,title:t.place+(t.sample===false?'':'（サンプル）'),alt:t.place+(t.sample===false?'':'のサンプル')+'の記録'}).addTo(map);
+   const marker=L.marker([t.lat,t.lng],{icon,title:t.place,alt:t.place+'の記録'}).addTo(map);
    marker.on('click',()=>openViewer(t,0,marker.getElement()?.querySelector('img')));markers[t.index]=marker}
  });
+ if(map)arrangePins();
 }
 buttons.forEach(b=>b.addEventListener('click',()=>update(b.dataset.year)));
-range.addEventListener('input',()=>update(range.value));
+range.addEventListener('input',()=>update(years[range.value]));
 document.getElementById('japan').addEventListener('click',()=>map&&map.flyTo([36.4,138],5,{duration:.8}));
 document.getElementById('world').addEventListener('click',()=>map&&map.flyTo([25,30],2,{duration:.8}));
-/* 年しか分からない記録は年だけ表示。サンプル日時は仮の値。 */
+/* 年しか分からない記録は年だけ表示。 */
 const dialog=document.getElementById('photo-dialog'),viewerImage=document.getElementById('viewer-image'),viewerTitle=document.getElementById('viewer-title'),viewerDate=document.getElementById('viewer-date'),viewerCounter=document.getElementById('viewer-counter'),viewerClock=document.getElementById('viewer-clock'),viewerClockLabel=document.getElementById('viewer-clock-label'),viewerClose=document.getElementById('viewer-close');
 const motionReduced=window.matchMedia('(prefers-reduced-motion: reduce)');
 let viewerOpen=false,viewerTrip=null,viewerIndex=0,viewerOrigin=null,viewerFocus=null,clockFrame=0,touchStart=0;
-function sampleDate(t){return t.sample===false?null:new Date(Date.UTC(t.year,5,15,5,30,0))}
-const fullDate=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+
+const fullDate=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function setPhotoTime(t){
- cancelAnimationFrame(clockFrame);const target=sampleDate(t);const started=performance.now();const now=Date.now();const duration=motionReduced.matches?0:900;
- viewerClockLabel.textContent=target?'撮影日時（サンプル・日本時間）':'撮影年（時刻は未登録）';
+ cancelAnimationFrame(clockFrame);const target=t.times?new Date(t.times[viewerIndex]):null;const started=performance.now();const now=Date.now();const duration=motionReduced.matches?0:900;
+ viewerClockLabel.textContent=target?'撮影日時（日本時間）':'撮影年（時刻は未登録）';
  function draw(p){if(target){const stamp=new Date(now+(target.getTime()-now)*p);viewerClock.textContent=fullDate.format(stamp);clock.textContent=japanTime.format(stamp)}else{const year=Math.round(new Date(now).getFullYear()+(t.year-new Date(now).getFullYear())*p);viewerClock.textContent=year+'年';clock.textContent=year+'年'}}
  function tick(at){if(!viewerOpen)return;let p=duration?Math.min((at-started)/duration,1):1;draw(1-Math.pow(1-p,3));if(p<1)clockFrame=requestAnimationFrame(tick)}clockFrame=requestAnimationFrame(tick)
 }
-function updateViewer(){setZoom(false);viewerImage.src=viewerTrip.photos[viewerIndex];viewerImage.alt=viewerTrip.place+(viewerTrip.sample===false?'の写真 ':'のサンプル写真 ')+(viewerIndex+1);viewerTitle.textContent=viewerTrip.place;viewerDate.textContent=viewerTrip.sample===false?viewerTrip.year+'年（撮影時刻は未登録）':viewerTrip.year+'年 · サンプル写真・日時は仮';viewerCounter.textContent=(viewerIndex+1)+' / '+viewerTrip.photos.length;setPhotoTime(viewerTrip)}
+function updateViewer(){setZoom(false);viewerImage.src=viewerTrip.photos[viewerIndex];const place=viewerTrip.places?.[viewerIndex]||viewerTrip.place;
+ viewerImage.alt=place+'の写真 '+(viewerIndex+1);
+ viewerTitle.textContent=place;
+ viewerDate.textContent=viewerTrip.times?fullDate.format(new Date(viewerTrip.times[viewerIndex])):viewerTrip.year+'年';
+ viewerCounter.textContent=(viewerIndex+1)+' / '+viewerTrip.photos.length;setPhotoTime(viewerTrip)}
 function animatePhoto(from,to,container){if(motionReduced.matches||!from||!to||!from.width||!from.height||!to.width||!to.height)return;const ghost=document.createElement('img');ghost.src=viewerImage.src;ghost.alt='';ghost.className='photo-ghost';container.append(ghost);const frames=[from,to].map(r=>({left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',opacity:1}));let anim=ghost.animate(frames,{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});anim.onfinish=()=>ghost.remove();anim.oncancel=()=>ghost.remove()}
 function openViewer(t,index,origin){viewerTrip=t;viewerIndex=index;viewerOrigin=origin;viewerFocus=document.activeElement;viewerOpen=true;updateViewer();const from=origin?.getBoundingClientRect();dialog.showModal();viewerClose.focus();requestAnimationFrame(()=>animatePhoto(from,viewerImage.getBoundingClientRect(),dialog))}
 function closeViewer(){if(!viewerOpen)return;cancelAnimationFrame(clockFrame);const from=viewerImage.getBoundingClientRect();const to=viewerOrigin?.isConnected?viewerOrigin.getBoundingClientRect():null;dialog.close();animatePhoto(from,to,document.body);viewerOpen=false;setZoom(false);updateClock();viewerFocus?.focus()}
@@ -250,7 +279,7 @@ function renderPhotoWall(items){
  wallContent.replaceChildren();wallDescription.textContent=selected==='all'?'すべての写真を年ごとに表示しています。':selected+'年の写真を表示しています。';
  if(!items.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='この年の写真はまだありません。';wallContent.append(empty);return}const years=[...new Set(items.map(t=>t.year))].sort((a,b)=>b-a);
  years.forEach(year=>{const heading=document.createElement('h3');heading.className='wall-year';heading.textContent=year+'年';const grid=document.createElement('div');grid.className='wall-grid';
- items.filter(t=>t.year===year).forEach(t=>t.photos.forEach((src,index)=>{const button=document.createElement('button');button.type='button';button.className='wall-photo';button.setAttribute('aria-label',t.place+'の'+(t.sample===false?'':'サンプル')+'写真 '+(index+1));const image=document.createElement('img');image.src=src;image.alt='';image.loading='lazy';const label=document.createElement('span');label.textContent=t.place+(t.sample===false?'':' · サンプル');button.append(image,label);button.addEventListener('click',()=>openViewer(t,index,image));grid.append(button)}));
+ items.filter(t=>t.year===year).forEach(t=>t.photos.forEach((src,index)=>{const button=document.createElement('button');button.type='button';button.className='wall-photo';button.setAttribute('aria-label',(t.places?.[index]||t.place)+'の写真 '+(index+1));const image=document.createElement('img');image.src=src;image.alt='';image.loading='lazy';const label=document.createElement('span');label.textContent=t.places?.[index]||t.place;button.append(image,label);button.addEventListener('click',()=>openViewer(t,index,image));grid.append(button)}));
  wallContent.append(heading,grid)});
 }
 const clock=document.getElementById('live-clock');

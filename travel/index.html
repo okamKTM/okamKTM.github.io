@@ -7,9 +7,5 @@ category: travel
       <div class="section-intro"><p class="eyebrow">TRAVEL JOURNAL</p>
       <h1>旅行の記録</h1>
       <p class="lead">行った場所や食べたもの、撮った写真をまとめています。</p></div>
-      <section class="travel-grid">
-        <article class="trip featured-trip"><p>INDONESIA</p><h2>Bali</h2><span>Coming soon</span></article>
-        <article class="trip"><p>NEXT DESTINATION</p><h2>旅の記録を追加予定</h2><span>写真と短いエッセイをここに。</span></article>
-      </section>
-      <p class="note">※ 旅のページは、行き先・写真・ひとことを追加しながら育てていく予定です。</p>
+      <p><a href="/">旅行地図と年別の写真を見る</a></p>
     <section><h2>旅の記事</h2>{% for post in site.posts %}{% if post.categories contains page.category %}<article class="post-card"><p>{{ post.date | date: '%Y.%m.%d' }}</p><h2><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h2><p>{{ post.excerpt | strip_html | truncate: 100 | escape }}</p></article>{% endif %}{% endfor %}</section></section>
