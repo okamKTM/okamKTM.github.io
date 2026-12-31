@@ -99,6 +99,38 @@ body{background:var(--paper)}
 .viewer-zoom{border:1px solid #8eb4c5;border-radius:4px;background:rgba(12,43,65,.75);color:white;padding:8px 12px;cursor:pointer}
 @media(max-width:600px){.photo-wall{height:min(65vh,580px)}.wall-head,.wall-content{padding-left:14px;padding-right:14px}.wall-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.wall-toggle{bottom:14px;right:14px}.viewer-zoom{font-size:.7rem;padding:6px}.viewer-place{display:none}}
 @media(prefers-reduced-motion:reduce){.viewer-image{transition:none}}
+
+/* 夕暮れの青と紫、半透明のガラスを使った配色 */
+:root{--ink:#f2f4ff;--soft:#c3c9e6;--green:#a6b5f1;--paper:#151a34;--line:rgba(223,227,255,.2);--blue:#9dbcf2}
+body{background:radial-gradient(ellipse at 83% 3%,rgba(241,177,157,.38),transparent 31rem),radial-gradient(ellipse at 16% 16%,rgba(117,121,205,.49),transparent 37rem),linear-gradient(155deg,#171c39 0%,#293357 48%,#19283f 100%);background-attachment:fixed;color:var(--ink)}
+.top{border-bottom:1px solid rgba(230,232,255,.18)}
+.brand,.intro h1{color:#f9f8ff}
+.brand span,.eyebrow{color:#b9caff}
+.top-note,.intro p,.clock-label,.clock-zone{color:#c2cbed}
+.clock-block{color:#f8f8ff}
+.demo{background:rgba(230,225,255,.11);border-color:rgba(231,230,255,.26);color:#f1f1ff;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.map-shell{background:rgba(241,243,255,.1);border-color:rgba(236,236,255,.25);box-shadow:0 24px 65px rgba(6,10,31,.29),inset 0 1px 0 rgba(255,255,255,.28);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.map-head h2,.stories h2{color:#f8f7ff}
+.map-head p,.timeline-title,.stories p,.filter-label{color:#d2d7ec}
+.small-btn,.year-btn,.wall-close{border:1px solid rgba(227,234,255,.34);background:rgba(255,255,255,.11);color:#f8f9ff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background-color .24s ease,transform .24s ease,border-color .24s ease}
+.small-btn:hover,.year-btn:hover,.wall-close:hover{background:rgba(225,228,255,.24);border-color:rgba(244,244,255,.6)}
+.small-btn:active,.year-btn:active,.wall-close:active,.wall-toggle:active{transform:scale(.97)}
+.year-btn.active{background:#b9c8f5;border-color:#cbd7ff;color:#202744}
+.current-year{color:#f2e9fa}.year-range{accent-color:#c3bdf4}.years{color:#c1cbe7}
+.map-hint{background:rgba(241,242,255,.84);color:#354361}
+.map-error{background:#293755;color:#f1f3ff}
+.trip{background:rgba(235,238,255,.11);border-color:rgba(226,231,255,.23);color:#f7f7ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .24s ease,box-shadow .24s ease,background-color .24s ease}
+.trip:hover{background:rgba(235,238,255,.18);box-shadow:0 12px 30px rgba(8,12,35,.28)}
+.trip-meta,.trip .trip-desc{color:#c7d2e8}
+.foot{border-color:rgba(232,235,255,.2);color:#cad2eb}
+.wall-toggle{background:rgba(68,78,133,.78);border-color:rgba(226,232,255,.45);box-shadow:0 8px 30px rgba(8,12,35,.33),inset 0 1px rgba(255,255,255,.3);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .24s ease,background-color .24s ease}
+.wall-toggle:hover{background:rgba(100,108,165,.9)}
+.photo-wall{background:rgba(34,41,72,.94);border-color:rgba(226,232,255,.3);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.wall-head{border-color:rgba(226,232,255,.2)}.wall-head h2{color:#f8f7ff}.wall-head p{color:#c7d2e8}.wall-year{color:#c9d7ff}
+.wall-photo{background:rgba(244,245,255,.12);color:#f8f7ff}.wall-photo:hover{background:rgba(244,245,255,.2)}
+.viewer-close,.viewer-nav,.viewer-zoom{background:rgba(99,102,155,.35);border-color:rgba(232,232,255,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:background-color .24s ease,transform .24s ease}
+.viewer-close:hover,.viewer-nav:hover,.viewer-zoom:hover{background:rgba(144,146,196,.5)}
+@media(prefers-reduced-motion:reduce){.small-btn,.year-btn,.wall-close,.wall-toggle,.trip,.viewer-close,.viewer-nav,.viewer-zoom{transition:none}}
 </style>
 </head>
 <body>
