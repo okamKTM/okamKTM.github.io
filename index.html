@@ -140,6 +140,15 @@ body,.intro h1,.stories h2,.current-year,.clock-label,.clock-zone,.clock-block t
 .trip{transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
 .trip:hover{transform:translateY(-3px)}
 @media(prefers-reduced-motion:reduce){.trip{transition:none}}
+/* Photo bubbles inspired by the highlights and translucency of glass. */
+.photo-pin{background:transparent;border:0;outline:none}
+.photo-pin-inner{box-sizing:border-box;position:relative;width:68px;height:68px;padding:5px;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(210,221,255,.28) 45%,rgba(113,133,200,.38));border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -5px 10px rgba(74,88,169,.3),0 6px 18px rgba(24,35,71,.4);backdrop-filter:blur(8px) saturate(1.4);-webkit-backdrop-filter:blur(8px) saturate(1.4);transform:none;transition:opacity .36s ease,transform .36s ease;opacity:1}
+.photo-pin-inner::after{content:"";position:absolute;inset:3px;border:0;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.48),transparent 38%,transparent 68%,rgba(255,255,255,.2));pointer-events:none}
+.photo-pin-inner img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.photo-pin:hover .photo-pin-inner,.photo-pin:focus .photo-pin-inner{transform:scale(1.1);box-shadow:inset 0 2px 4px white,0 0 0 3px rgba(255,255,255,.9),0 7px 20px rgba(24,35,71,.5)}
+.photo-pin-inner.bubble-enter,.photo-pin-inner.bubble-leave{opacity:0;transform:scale(.65) translateY(10px)}
+@media(prefers-reduced-motion:reduce){.photo-pin-inner{transition:none}}
+@media(prefers-reduced-transparency:reduce){.photo-pin-inner{background:#d6def4;backdrop-filter:none;-webkit-backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -149,7 +158,7 @@ body,.intro h1,.stories h2,.current-year,.clock-label,.clock-zone,.clock-block t
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
 <div class="map-head"><div><h2 id="map-title">地図から探す</h2></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button></div></div>
-<div class="map-area"><div id="map" aria-label="旅先の地図"></div><div class="map-hint">ドラッグで移動 ／ ホイールで拡大・縮小</div><div class="map-error" id="map-error">地図を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
+<div class="map-area"><div id="map" aria-label="旅先の地図"></div><div class="map-hint">ドラッグで移動 ／ ホイールで拡大・縮小 ／ 泡を押して写真を見る</div><div class="map-error" id="map-error">地図を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
 <div class="timeline"><div class="timeline-top"><span class="timeline-title">年 <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
 <label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="0" step="1">
 <div class="years"></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button></div></div>
@@ -212,7 +221,8 @@ for(const year of years){
  document.querySelector('.filter-bar').append(button);
 }
 const mapEl=document.getElementById('map'),cards=document.getElementById('cards'),range=document.getElementById('year-range'),label=document.getElementById('year-label'),count=document.getElementById('count'),buttons=[...document.querySelectorAll('.year-btn')];
-let map=null,markers=[],selected='all';
+let map=null,markers=[],selected='all',bubbleCandidates=[],bubbleGeneration=0,bubbleTimer=null;
+const bubbleMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 if(window.L){
  map=L.map('map',{scrollWheelZoom:true,worldCopyJump:true,zoomControl:true}).setView([39,138],5);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
@@ -244,13 +254,51 @@ function arrangePins(){
  });
 }
 if(map)map.on('moveend',arrangePins);
+function addBubble(t,animate=true){
+ const icon=L.divIcon({className:'photo-pin',html:'<div class="photo-pin-inner"><img src="'+t.img+'" alt=""></div>',iconSize:[68,68],iconAnchor:[34,34]});
+ const marker=L.marker([t.lat,t.lng],{icon,title:t.place,alt:t.place+'の記録'}).addTo(map);
+ marker.on('click',()=>openViewer(t,0,marker.getElement()?.querySelector('img')));
+ markers[t.index]=marker;
+ const bubble=marker.getElement()?.querySelector('.photo-pin-inner');
+ if(animate && bubble && !bubbleMotion.matches){bubble.classList.add('bubble-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>bubble.classList.remove('bubble-enter')))}
+}
+function rotateBubble(){
+ if(!map || document.hidden || bubbleMotion.matches || document.querySelector('#photo-dialog').open)return;
+ const current=bubbleCandidates.filter(t=>markers[t.index]);
+ const remaining=bubbleCandidates.filter(t=>!markers[t.index]);
+ if(!current.length || !remaining.length)return;
+ const available=current.filter(t=>{const el=markers[t.index].getElement();return el&&!el.matches(':hover')&&!el.contains(document.activeElement)});
+ if(!available.length)return;
+ const outgoing=available[Math.floor(Math.random()*available.length)];
+ const incoming=remaining[Math.floor(Math.random()*remaining.length)];
+ const old=markers[outgoing.index],generation=bubbleGeneration;
+ old.getElement()?.querySelector('.photo-pin-inner')?.classList.add('bubble-leave');
+ setTimeout(()=>{
+  if(generation!==bubbleGeneration)return;
+  map.removeLayer(old);delete markers[outgoing.index];
+  addBubble(incoming);arrangePins();
+ },380);
+}
+function resetBubbles(visible){
+ if(!map)return;
+ bubbleGeneration++;
+ clearInterval(bubbleTimer);
+ markers.forEach(m=>m&&map.removeLayer(m));markers=[];guides.clearLayers();
+ bubbleCandidates=visible.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));
+ const shuffled=[...bubbleCandidates].sort(()=>Math.random()-.5);
+ shuffled.slice(0,5).forEach(t=>addBubble(t,false));
+ arrangePins();
+ if(!bubbleMotion.matches)bubbleTimer=setInterval(rotateBubble,6000);
+}
+bubbleMotion.addEventListener('change',()=>{if(map)update(selected)});
+
 function update(year){
  selected=year;label.textContent=year==='all'?'すべての年':year+'年';
  buttons.forEach(b=>{let active=b.dataset.year===String(year);b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
  if(year!=='all'){range.value=years.indexOf(Number(year));range.setAttribute('aria-valuetext',year+'年')}
  const visible=trips.map((t,i)=>({...t,index:i})).filter(t=>year==='all'||t.year===Number(year));
  count.textContent=' · '+visible.length+'か所';cards.replaceChildren();renderPhotoWall(visible);if(!visible.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='この年の旅行記録はまだありません。';cards.append(empty)}
- if(map){markers.forEach(m=>m&&map.removeLayer(m));markers=[];map.closePopup()}
+ if(map)map.closePopup();
  visible.forEach(t=>{
    const card=document.createElement('button');card.type='button';card.className='trip';card.setAttribute('aria-label',t.place+'の写真を見る');
    const strip=document.createElement('div');strip.className='trip-photos';if(t.photos.length<3)strip.style.gridTemplateColumns='repeat('+t.photos.length+',1fr)';t.photos.slice(0,3).forEach(src=>{const pic=document.createElement('img');pic.src=src;pic.alt='';pic.loading='lazy';strip.append(pic)});
@@ -259,11 +307,9 @@ function update(year){
    const title=document.createElement('h3');title.textContent=t.place;
    const desc=document.createElement('div');desc.className='trip-desc';desc.textContent='写真 '+t.photos.length+'枚 · 写真を見る';
    body.append(meta,title,desc);card.append(strip,body);card.onclick=()=>openViewer(t,0,card.querySelector('img'));cards.append(card);
-   if(map && Number.isFinite(t.lat) && Number.isFinite(t.lng)){const icon=L.divIcon({className:'photo-pin',html:'<div class="photo-pin-inner"><img src="'+t.img+'" alt=""></div>',iconSize:[66,70],iconAnchor:[33,76],popupAnchor:[0,-76]});
-   const marker=L.marker([t.lat,t.lng],{icon,title:t.place,alt:t.place+'の記録'}).addTo(map);
-   marker.on('click',()=>openViewer(t,0,marker.getElement()?.querySelector('img')));markers[t.index]=marker}
+
  });
- if(map)arrangePins();
+ if(map)resetBubbles(visible);
 }
 buttons.forEach(b=>b.addEventListener('click',()=>update(b.dataset.year)));
 range.addEventListener('input',()=>update(years[range.value]));
