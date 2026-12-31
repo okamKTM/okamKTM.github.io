@@ -163,16 +163,22 @@ body,.intro h1,.stories h2,.current-year,.clock-label,.clock-zone,.clock-block t
 .globe-credit a{color:inherit}.map-hint{max-width:80%;bottom:25px}
 @media(max-width:520px){.float-bubble{width:78px;height:78px}.map-hint{font-size:.61rem;max-width:78%}}
 @media(prefers-reduced-motion:reduce){.float-bubble{animation:none}}
+/* The bubbles drift around a line connected to the approximate destination. */
+.bubble-lines{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:1}
+.bubble-lines line{stroke:rgba(241,247,255,.85);stroke-width:1.5;filter:drop-shadow(0 1px 2px rgba(13,25,55,.65))}.bubble-lines circle{fill:#fff;stroke:rgba(41,69,104,.8);stroke-width:1.5}
+.float-bubble[hidden]{display:none}.float-bubble{animation-duration:var(--duration,6s)}
+.float-bubble .bubble-name{position:absolute;top:100%;left:50%;transform:translate(-50%,-3px);white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis;font-size:.67rem;line-height:1.3;color:#fff;background:rgba(31,43,76,.86);border-radius:12px;padding:3px 8px;pointer-events:none}
+@keyframes bubble-drift{0%{translate:-14px 12px}25%{translate:12px -8px}55%{translate:23px -25px}80%{translate:-4px -35px}100%{translate:-22px -20px}}
 </style>
 </head>
 <body>
 <header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><div class="clock-block" aria-label="日本の現在時刻"><span class="clock-label">JAPAN TIME</span><time id="live-clock">--:--:--</time><span class="clock-zone">JST</span></div></header>
 <main>
-<section class="intro"><div><h1>旅行記録</h1></div><div class="demo">写真の泡は画面を漂います。</div></section>
+<section class="intro"><div><h1>旅行記録</h1></div><div class="demo">泡の線は旅先のおおよその位置を示します。</div></section>
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
 <div class="map-head"><div><h2 id="map-title">地球儀</h2></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button><button class="small-btn" id="globe-in" type="button" aria-label="地球儀を拡大">＋</button><button class="small-btn" id="globe-out" type="button" aria-label="地球儀を縮小">−</button></div></div>
-<div class="map-area"><div id="map" aria-label="回転できる地球儀"></div><div class="bubble-layer" id="bubble-layer"></div><div class="globe-credit">地理データ © <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></div><div class="map-hint">ドラッグで回転 ／ ホイールで拡大・縮小 ／ 泡を押して写真を見る</div><div class="map-error" id="map-error">地球儀を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
+<div class="map-area"><div id="map" aria-label="回転できる地球儀"></div><div class="bubble-layer" id="bubble-layer"><svg class="bubble-lines" aria-hidden="true"></svg></div><div class="globe-credit">地理データ © <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></div><div class="map-hint">ドラッグで回転 ／ ホイールで拡大・縮小 ／ 泡を押して写真を見る</div><div class="map-error" id="map-error">地球儀を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
 <div class="timeline"><div class="timeline-top"><span class="timeline-title">年 <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
 <label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="0" step="1">
 <div class="years"></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button></div></div>
@@ -239,29 +245,51 @@ const mapEl=document.getElementById('map'),cards=document.getElementById('cards'
 let map=null,selected='all',bubbleCandidates=[],bubbleGeneration=0,bubbleTimer=null;
 const bubbleMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const bubbleLayer=document.getElementById('bubble-layer');
-const bubbleSlots=[{x:8,y:16},{x:72,y:13},{x:20,y:55},{x:62,y:55},{x:42,y:28}];
+const bubbleOffsets=[[-110,-90],[22,-95],[-135,18],[48,20],[-38,-155]];
+const bubbleLines=bubbleLayer.querySelector('.bubble-lines');
+let bubbleFrame=0;
 const bubbles=new Map();
 function makeBubble(t,slot,animate=true){
  const button=document.createElement('button');button.type='button';button.className='float-bubble';button.title=t.place;button.setAttribute('aria-label',t.year+'年 '+t.place+'の写真を見る');
- button.style.left=bubbleSlots[slot].x+'%';button.style.top=bubbleSlots[slot].y+'%';button.style.setProperty('--duration',(7+slot*1.1)+'s');button.style.setProperty('--delay',(-slot*1.4)+'s');
+ button.style.setProperty('--duration',(5+slot*.8)+'s');button.style.setProperty('--delay',(-slot*1.4)+'s');
  const inner=document.createElement('span');inner.className='photo-pin-inner';inner.style.display='block';const img=document.createElement('img');img.src=t.img;img.alt='';inner.append(img);button.append(inner);
  if(animate && !bubbleMotion.matches){inner.classList.add('bubble-enter');requestAnimationFrame(()=>requestAnimationFrame(()=>inner.classList.remove('bubble-enter')))}
- button.addEventListener('click',()=>openViewer(t,0,img));bubbleLayer.append(button);bubbles.set(t.index,{button,slot});
+ const name=document.createElement('span');name.className='bubble-name';name.textContent=t.place;button.append(name);
+ const ns='http://www.w3.org/2000/svg',line=document.createElementNS(ns,'line'),dot=document.createElementNS(ns,'circle');dot.setAttribute('r','3');bubbleLines.append(line,dot);
+ button.addEventListener('click',()=>openViewer(t,0,img));bubbleLayer.append(button);bubbles.set(t.index,{button,slot,line,dot,trip:t});positionBubbles();
 }
 function rotateBubble(){
  if(document.hidden||bubbleMotion.matches||document.querySelector('#photo-dialog').open)return;
- const current=bubbleCandidates.filter(t=>bubbles.has(t.index));const remaining=bubbleCandidates.filter(t=>!bubbles.has(t.index));
+ const current=bubbleCandidates.filter(t=>bubbles.has(t.index));const remaining=bubbleCandidates.filter(t=>!bubbles.has(t.index)&&map?.isVisible(t));
  const available=current.filter(t=>{const el=bubbles.get(t.index).button;return !el.matches(':hover')&&!el.contains(document.activeElement)});
  if(!available.length||!remaining.length)return;
  const outgoing=available[Math.floor(Math.random()*available.length)], incoming=remaining[Math.floor(Math.random()*remaining.length)];
  const old=bubbles.get(outgoing.index),generation=bubbleGeneration;old.button.querySelector('.photo-pin-inner').classList.add('bubble-leave');
- setTimeout(()=>{if(generation!==bubbleGeneration)return;old.button.remove();bubbles.delete(outgoing.index);makeBubble(incoming,old.slot)},380);
+ setTimeout(()=>{if(generation!==bubbleGeneration)return;old.button.remove();old.line.remove();old.dot.remove();bubbles.delete(outgoing.index);makeBubble(incoming,old.slot)},380);
 }
 function resetBubbles(visible){
- bubbleGeneration++;clearInterval(bubbleTimer);bubbleLayer.replaceChildren();bubbles.clear();bubbleCandidates=visible;
- const shuffled=[...bubbleCandidates].sort(()=>Math.random()-.5);shuffled.slice(0,5).forEach((t,slot)=>makeBubble(t,slot,false));
- if(!bubbleMotion.matches)bubbleTimer=setInterval(rotateBubble,6000);
+ bubbleGeneration++;clearInterval(bubbleTimer);cancelAnimationFrame(bubbleFrame);bubbles.forEach(item=>item.button.remove());bubbleLines.replaceChildren();bubbles.clear();bubbleCandidates=visible.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));
+ const eligible=bubbleCandidates.filter(t=>map?.isVisible(t));const shuffled=eligible.sort(()=>Math.random()-.5);shuffled.slice(0,5).forEach((t,slot)=>makeBubble(t,slot,false));
+ positionBubbles();if(!bubbleMotion.matches){bubbleTimer=setInterval(rotateBubble,6000);animateBubbleLines()}
 }
+function positionBubbles(){
+ if(!map)return;
+ const width=mapEl.clientWidth,height=mapEl.clientHeight,layerRect=bubbleLayer.getBoundingClientRect();
+ bubbles.forEach(({button,slot,line,dot,trip})=>{
+  const point=map.project(trip),onScreen=map.isVisible(trip)&&point&&point[0]>=0&&point[0]<=width&&point[1]>=0&&point[1]<=height;
+  button.hidden=!onScreen;line.style.display=dot.style.display=onScreen?'':'none';if(!onScreen)return;
+  const size=button.offsetWidth,ratio=size/102,offset=bubbleOffsets[slot];
+  const x=Math.max(5,Math.min(width-size-5,point[0]+offset[0]*ratio)),y=Math.max(5,Math.min(height-size-30,point[1]+offset[1]*ratio));
+  button.style.left=x+'px';button.style.top=y+'px';
+  const rect=button.getBoundingClientRect(),cx=rect.left-layerRect.left+rect.width/2,cy=rect.top-layerRect.top+rect.height/2;
+  const dx=point[0]-cx,dy=point[1]-cy,distance=Math.hypot(dx,dy),radius=rect.width/2;
+  const factor=distance>radius?radius/distance:1;
+  line.setAttribute('x1',point[0]);line.setAttribute('y1',point[1]);line.setAttribute('x2',cx+dx*factor);line.setAttribute('y2',cy+dy*factor);
+  dot.setAttribute('cx',point[0]);dot.setAttribute('cy',point[1]);
+ });
+}
+function animateBubbleLines(){positionBubbles();if(!document.hidden&&!bubbleMotion.matches)bubbleFrame=requestAnimationFrame(animateBubbleLines)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!bubbleMotion.matches){cancelAnimationFrame(bubbleFrame);animateBubbleLines()}});
 bubbleMotion.addEventListener('change',()=>update(selected));
 function setupGlobe(){
  if(!window.d3 || !window.topojson)throw new Error('Geography libraries unavailable');
@@ -270,16 +298,16 @@ function setupGlobe(){
  gradient.append('stop').attr('offset','0%').attr('stop-color','#b4d8e7');gradient.append('stop').attr('offset','48%').attr('stop-color','#51819f');gradient.append('stop').attr('offset','100%').attr('stop-color','#1a385c');
  const projection=d3.geoOrthographic().rotate([-138,-36]).clipAngle(90);const path=d3.geoPath(projection);
  const ocean=svg.append('path').attr('class','globe-ocean').datum({type:'Sphere'});const graticule=svg.append('path').attr('class','globe-graticule').datum(d3.geoGraticule10());const land=svg.append('path').attr('class','globe-land');const borders=svg.append('path').attr('class','globe-border');
- let zoom=1;function draw(){ocean.attr('d',path);graticule.attr('d',path);land.attr('d',path);borders.attr('d',path)}
+ let zoom=1;function draw(){ocean.attr('d',path);graticule.attr('d',path);land.attr('d',path);borders.attr('d',path);positionBubbles()}
  function resize(){const width=mapEl.clientWidth,height=mapEl.clientHeight;svg.attr('viewBox',`0 0 ${width} ${height}`);projection.translate([width/2,height/2]).scale(Math.min(width,height)*.42*zoom);draw()}
  function setZoom(value){zoom=Math.max(.7,Math.min(3.4,value));resize()}
- svg.call(d3.drag().on('drag',event=>{const r=projection.rotate();projection.rotate([r[0]+event.dx*.35,r[1]-event.dy*.35,r[2]]);draw()}));
+ svg.call(d3.drag().on('drag',event=>{const r=projection.rotate();projection.rotate([r[0]+event.dx*.35,r[1]-event.dy*.35,r[2]]);draw()}).on('end',()=>{if(!bubbleCandidates.some(t=>bubbles.has(t.index)&&map.isVisible(t)))resetBubbles(bubbleCandidates)}));
  svg.on('wheel',event=>{event.preventDefault();setZoom(zoom*Math.exp(-event.deltaY*.001))},{passive:false});
  document.getElementById('globe-in').addEventListener('click',()=>setZoom(zoom*1.25));document.getElementById('globe-out').addEventListener('click',()=>setZoom(zoom/1.25));
- document.getElementById('japan').addEventListener('click',()=>{projection.rotate([-138,-36]);zoom=1.6;resize()});document.getElementById('world').addEventListener('click',()=>{projection.rotate([-138,-36]);zoom=1;resize()});
+ document.getElementById('japan').addEventListener('click',()=>{projection.rotate([-138,-36]);zoom=1.6;resize();resetBubbles(bubbleCandidates)});document.getElementById('world').addEventListener('click',()=>{projection.rotate([-138,-36]);zoom=1;resize();resetBubbles(bubbleCandidates)});
  new ResizeObserver(resize).observe(mapEl);resize();
  fetch('assets/globe/countries-110m.json').then(response=>{if(!response.ok)throw Error('Geography unavailable');return response.json()}).then(data=>{land.datum(topojson.feature(data,data.objects.land));borders.datum(topojson.mesh(data,data.objects.countries,(a,b)=>a!==b));draw()}).catch(()=>{document.getElementById('map-error').style.display='block'});
- return {resize};
+ return {resize,project:t=>projection([t.lng,t.lat]),isVisible:t=>{const center=projection.invert(projection.translate());return d3.geoDistance(center,[t.lng,t.lat])<Math.PI/2}};
 }
 try{map=setupGlobe()}catch(error){document.getElementById('map-error').style.display='block'}
 
