@@ -155,13 +155,13 @@ body,.intro h1,.stories h2,.current-year,.clock-label,.clock-zone,.clock-block t
 .globe-svg{display:block;width:100%;height:100%;cursor:grab;touch-action:none}.globe-svg:active{cursor:grabbing}
 .globe-ocean{fill:url(#ocean-gradient);stroke:rgba(177,215,255,.38);stroke-width:1.3}
 .globe-graticule{fill:none;stroke:rgba(189,214,238,.16);stroke-width:.6}.globe-land{fill:#9ab1b4;stroke:rgba(220,235,228,.3);stroke-width:.5}.globe-border{fill:none;stroke:rgba(39,74,95,.4);stroke-width:.45}
-.bubble-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}.float-bubble{position:absolute;z-index:2;width:102px;height:102px;padding:0;border:0;background:transparent;border-radius:50%;pointer-events:auto;cursor:pointer;animation:bubble-drift var(--duration,8s) ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
+.bubble-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}.float-bubble{position:absolute;z-index:2;width:92px;height:92px;padding:0;border:0;background:transparent;border-radius:50%;pointer-events:auto;cursor:pointer;animation:bubble-drift var(--duration,8s) ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
 .float-bubble .photo-pin-inner{width:100%;height:100%;padding:6px;box-shadow:inset 0 2px 5px rgba(255,255,255,.95),inset 0 -8px 13px rgba(109,103,180,.32),0 8px 28px rgba(5,12,38,.4)}
 .float-bubble:hover,.float-bubble:focus-visible{animation-play-state:paused;outline:3px solid white;outline-offset:4px}.float-bubble:hover .photo-pin-inner,.float-bubble:focus-visible .photo-pin-inner{transform:scale(1.06)}
 @keyframes bubble-drift{0%{translate:0 8px}50%{translate:8px -8px}100%{translate:-7px -20px}}
 .globe-credit{position:absolute;right:12px;bottom:8px;color:#e1e8f6;font-size:.65rem;text-shadow:0 1px 4px #16213b}
 .globe-credit a{color:inherit}.map-hint{max-width:80%;bottom:25px}
-@media(max-width:520px){.float-bubble{width:78px;height:78px}.map-hint{font-size:.61rem;max-width:78%}}
+@media(max-width:520px){.float-bubble{width:70px;height:70px}.map-hint{font-size:.61rem;max-width:78%}}
 @media(prefers-reduced-motion:reduce){.float-bubble{animation:none}}
 /* The bubbles drift around a line connected to the approximate destination. */
 .bubble-lines{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:1}
@@ -179,11 +179,11 @@ body{background:radial-gradient(ellipse at 18% 12%,rgba(124,80,189,.49),transpar
 <body>
 <header class="top"><a class="brand" href="./">Yuk! <span>travel notes.</span></a><div class="clock-block" aria-label="日本の現在時刻"><span class="clock-label">JAPAN TIME</span><time id="live-clock">--:--:--</time><span class="clock-zone">JST</span></div></header>
 <main>
-<section class="intro"><div><h1>旅行記録</h1></div><div class="demo">泡の線は旅先のおおよその位置を示します。</div></section>
+<section class="intro"><div><h1>旅行記録</h1></div></section>
 <div class="wrap">
 <section class="map-shell" aria-labelledby="map-title">
 <div class="map-head"><div><h2 id="map-title">地球儀</h2></div><div class="map-actions"><button class="small-btn" id="japan" type="button">日本へ</button><button class="small-btn" id="world" type="button">世界を見る</button><button class="small-btn" id="globe-in" type="button" aria-label="地球儀を拡大">＋</button><button class="small-btn" id="globe-out" type="button" aria-label="地球儀を縮小">−</button></div></div>
-<div class="map-area"><div id="map" aria-label="回転できる地球儀"></div><div class="bubble-layer" id="bubble-layer"><svg class="bubble-lines" aria-hidden="true"></svg></div><div class="globe-credit">地理データ © <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></div><div class="map-hint">ドラッグで回転 ／ ホイールで拡大・縮小 ／ 泡を押して写真を見る</div><div class="map-error" id="map-error">地球儀を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
+<div class="map-area"><div id="map" aria-label="回転できる地球儀"></div><div class="bubble-layer" id="bubble-layer"><svg class="bubble-lines" aria-hidden="true"></svg></div><div class="globe-credit">地理データ © <a href="https://www.naturalearthdata.com/about/terms-of-use/">Natural Earth</a></div><div class="map-hint">ドラッグで移動・回転 ／ ホイールで拡大・縮小</div><div class="map-error" id="map-error">地球儀を読み込めませんでした。下の「旅の記録」から記録を選べます。</div></div>
 <div class="timeline"><div class="timeline-top"><span class="timeline-title">年 <span id="count" aria-live="polite"></span></span><strong class="current-year" id="year-label">すべての年</strong></div>
 <label for="year-range" class="timeline-title">年を選ぶ</label><input class="year-range" id="year-range" type="range" min="0" step="1">
 <div class="years"></div><div class="filter-bar" aria-label="年の絞り込み"><span class="filter-label">表示：</span><button type="button" class="year-btn active" data-year="all" aria-pressed="true">すべて</button></div></div>
@@ -227,6 +227,20 @@ const trips=[
  {"year": 2023, "place": "東海", "region": "日本", "lat": 35.3, "lng": 137.4, "img": "assets/new-tokai-2023/001.jpg", "photos": ["assets/new-tokai-2023/001.jpg", "assets/new-tokai-2023/002.jpg"], "times": ["2023-08-17T10:33+09:00", "2023-08-18T12:11+09:00"]},
  {"year": 2023, "place": "淡路", "region": "日本", "lat": 34.4, "lng": 134.8, "img": "assets/new-awaji-2023/001.jpg", "photos": ["assets/new-awaji-2023/001.jpg", "assets/new-awaji-2023/002.jpg", "assets/new-awaji-2023/003.jpg", "assets/new-awaji-2023/004.jpg", "assets/new-awaji-2023/005.jpg"], "times": ["2023-06-09T14:39+09:00", "2023-06-09T16:03+09:00", "2023-06-09T16:05+09:00", "2023-06-10T12:53+09:00", "2023-06-10T13:49+09:00"]},
  {"year": 2023, "place": "伊勢・名古屋", "region": "日本", "lat": 35.0, "lng": 136.7, "img": "assets/new-ise-nagoya-2023/001.jpg", "photos": ["assets/new-ise-nagoya-2023/001.jpg", "assets/new-ise-nagoya-2023/002.jpg"], "times": ["2023-09-17T19:41+09:00", "2023-09-17T20:02+09:00"]},
+ {"year": 2023, "place": "カンボジア", "region": "カンボジア", "lat": 13.4, "lng": 103.9, "img": "assets/trip-cambodia-2023/001.jpg", "photos": ["assets/trip-cambodia-2023/001.jpg", "assets/trip-cambodia-2023/002.jpg", "assets/trip-cambodia-2023/003.jpg", "assets/trip-cambodia-2023/004.jpg", "assets/trip-cambodia-2023/005.jpg"], "times": ["2023-12-24T20:59+07:00", "2023-12-25T13:56+07:00", "2023-12-25T17:21+07:00", "2023-12-26T14:43+07:00", "2023-12-27T16:44+07:00"]},
+ {"year": 2024, "place": "イタリア", "region": "イタリア", "lat": 43.5, "lng": 12.5, "img": "assets/trip-italy-2024/001.jpg", "photos": ["assets/trip-italy-2024/001.jpg", "assets/trip-italy-2024/002.jpg", "assets/trip-italy-2024/003.jpg", "assets/trip-italy-2024/004.jpg", "assets/trip-italy-2024/005.jpg", "assets/trip-italy-2024/006.jpg", "assets/trip-italy-2024/007.jpg", "assets/trip-italy-2024/008.jpg", "assets/trip-italy-2024/009.jpg", "assets/trip-italy-2024/010.jpg", "assets/trip-italy-2024/011.jpg", "assets/trip-italy-2024/012.jpg", "assets/trip-italy-2024/013.jpg", "assets/trip-italy-2024/014.jpg"], "times": ["2024-09-21T11:57+02:00", "2024-09-22T09:53+02:00", "2024-09-22T18:08+02:00", "2024-09-23T09:16+02:00", "2024-09-24T10:36+02:00", "2024-09-24T13:34+02:00", "2024-09-24T13:50+02:00", "2024-09-25T18:05+02:00", "2024-09-25T18:39+02:00", "2024-09-25T20:26+02:00", "2024-09-25T21:00+02:00", "2024-09-26T15:59+02:00", "2024-09-26T19:50+02:00", "2024-09-28T09:29+02:00"]},
+ {"year": 2024, "place": "北海道", "region": "日本", "lat": 43.2, "lng": 141.0, "img": "assets/trip-hokkaido-2024/001.jpg", "photos": ["assets/trip-hokkaido-2024/001.jpg", "assets/trip-hokkaido-2024/002.jpg", "assets/trip-hokkaido-2024/003.jpg", "assets/trip-hokkaido-2024/004.jpg", "assets/trip-hokkaido-2024/005.jpg", "assets/trip-hokkaido-2024/006.jpg", "assets/trip-hokkaido-2024/007.jpg", "assets/trip-hokkaido-2024/008.jpg"], "times": ["2024-11-22T12:49+09:00", "2024-11-22T14:53+09:00", "2024-11-22T14:54+09:00", "2024-11-22T15:54+09:00", "2024-11-23T21:14+09:00", "2024-11-24T10:51+09:00", "2024-11-24T13:02+09:00", "2024-11-24T16:44+09:00"]},
+ {"year": 2024, "place": "大分", "region": "日本", "lat": 33.2, "lng": 131.9, "img": "assets/trip-oita-2024/001.jpg", "photos": ["assets/trip-oita-2024/001.jpg", "assets/trip-oita-2024/002.jpg", "assets/trip-oita-2024/003.jpg"], "times": ["2024-08-10T14:26+09:00", "2024-08-10T14:53+09:00", "2024-08-10T14:55+09:00"]},
+ {"year": 2024, "place": "茨城", "region": "日本", "lat": 36.4, "lng": 140.6, "img": "assets/trip-ibaraki-2024/001.jpg", "photos": ["assets/trip-ibaraki-2024/001.jpg", "assets/trip-ibaraki-2024/002.jpg", "assets/trip-ibaraki-2024/003.jpg"], "times": ["2024-04-30T15:36+09:00", "2024-04-30T15:43+09:00", "2024-04-30T16:07+09:00"]},
+ {"year": 2024, "place": "軽井沢", "region": "日本", "lat": 36.3, "lng": 138.6, "img": "assets/trip-karuizawa-2024/001.jpg", "photos": ["assets/trip-karuizawa-2024/001.jpg", "assets/trip-karuizawa-2024/002.jpg", "assets/trip-karuizawa-2024/003.jpg", "assets/trip-karuizawa-2024/004.jpg"], "times": ["2024-07-12T19:18+09:00", "2024-07-12T19:36+09:00", "2024-07-12T20:26+09:00", "2024-07-13T10:39+09:00"]},
+ {"year": 2025, "place": "大阪", "region": "日本", "lat": 34.7, "lng": 135.4, "img": "assets/trip-osaka-2025/001.jpg", "photos": ["assets/trip-osaka-2025/001.jpg", "assets/trip-osaka-2025/002.jpg", "assets/trip-osaka-2025/003.jpg", "assets/trip-osaka-2025/004.jpg", "assets/trip-osaka-2025/005.jpg", "assets/trip-osaka-2025/006.jpg", "assets/trip-osaka-2025/007.jpg", "assets/trip-osaka-2025/008.jpg"], "times": ["2025-10-03T16:50+09:00", "2025-10-03T17:03+09:00", "2025-10-03T17:06+09:00", "2025-10-03T17:15+09:00", "2025-10-03T17:17+09:00", "2025-10-03T17:52+09:00", "2025-10-04T18:37+09:00", "2025-10-04T18:43+09:00"]},
+ {"year": 2025, "place": "山梨", "region": "日本", "lat": 35.8, "lng": 138.3, "img": "assets/trip-yamanashi-2025/001.jpg", "photos": ["assets/trip-yamanashi-2025/001.jpg", "assets/trip-yamanashi-2025/002.jpg", "assets/trip-yamanashi-2025/003.jpg"], "times": ["2025-07-26T15:06+09:00", "2025-07-26T16:26+09:00", "2025-07-27T11:30+09:00"]},
+ {"year": 2026, "place": "ニュージーランド", "region": "ニュージーランド", "lat": -41, "lng": 174, "img": "assets/trip-nz-2026/001.jpg", "photos": ["assets/trip-nz-2026/001.jpg", "assets/trip-nz-2026/002.jpg", "assets/trip-nz-2026/003.jpg", "assets/trip-nz-2026/004.jpg", "assets/trip-nz-2026/005.jpg", "assets/trip-nz-2026/006.jpg", "assets/trip-nz-2026/007.jpg", "assets/trip-nz-2026/008.jpg", "assets/trip-nz-2026/009.jpg", "assets/trip-nz-2026/010.jpg", "assets/trip-nz-2026/011.jpg", "assets/trip-nz-2026/012.jpg", "assets/trip-nz-2026/013.jpg"], "times": ["2026-04-29T20:59+12:00", "2026-04-30T07:41+12:00", "2026-04-30T11:18+12:00", "2026-04-30T14:12+12:00", "2026-04-30T14:41+12:00", "2026-04-30T15:34+12:00", "2026-05-01T12:40+12:00", "2026-05-01T15:54+12:00", "2026-05-01T17:49+12:00", "2026-05-03T12:56+12:00", "2026-05-03T13:03+12:00", "2026-05-03T13:27+12:00", "2026-05-03T15:10+12:00"]},
+ {"year": 2026, "place": "大分", "region": "日本", "lat": 33.3, "lng": 131.6, "img": "assets/trip-oita-2026/001.jpg", "photos": ["assets/trip-oita-2026/001.jpg", "assets/trip-oita-2026/002.jpg", "assets/trip-oita-2026/003.jpg", "assets/trip-oita-2026/004.jpg"], "times": ["2026-08-10T09:43+09:00", "2026-08-10T10:56+09:00", "2026-08-10T10:59+09:00", "2026-08-10T11:07+09:00"]},
+ {"year": 2026, "place": "日光", "region": "日本", "lat": 36.8, "lng": 139.5, "img": "assets/trip-nikko-2026/001.jpg", "photos": ["assets/trip-nikko-2026/001.jpg", "assets/trip-nikko-2026/002.jpg", "assets/trip-nikko-2026/003.jpg", "assets/trip-nikko-2026/004.jpg", "assets/trip-nikko-2026/005.jpg", "assets/trip-nikko-2026/006.jpg", "assets/trip-nikko-2026/007.jpg"], "times": ["2026-10-10T10:28+09:00", "2026-10-10T11:23+09:00", "2026-10-10T14:25+09:00", "2026-10-10T17:05+09:00", "2026-10-10T17:10+09:00", "2026-10-10T17:23+09:00", "2026-10-11T08:58+09:00"]},
+ {"year": 2026, "place": "福岡", "region": "日本", "lat": 33.6, "lng": 130.4, "img": "assets/trip-fukuoka-2026/001.jpg", "photos": ["assets/trip-fukuoka-2026/001.jpg", "assets/trip-fukuoka-2026/002.jpg", "assets/trip-fukuoka-2026/003.jpg", "assets/trip-fukuoka-2026/004.jpg", "assets/trip-fukuoka-2026/005.jpg"], "times": ["2026-08-11T15:21+09:00", "2026-08-11T19:35+09:00", "2026-08-12T08:48+09:00", "2026-08-12T10:54+09:00", "2026-08-12T13:00+09:00"]},
+ {"year": 2026, "place": "鈴鹿", "region": "日本", "lat": 34.8, "lng": 136.5, "img": "assets/trip-suzuka-2026/001.jpg", "photos": ["assets/trip-suzuka-2026/001.jpg", "assets/trip-suzuka-2026/002.jpg", "assets/trip-suzuka-2026/003.jpg", "assets/trip-suzuka-2026/004.jpg", "assets/trip-suzuka-2026/005.jpg"], "times": ["2026-03-27T14:13+09:00", "2026-03-27T14:28+09:00", "2026-03-28T15:31+09:00", "2026-03-29T13:09+09:00", "2026-03-29T14:11+09:00"]},
+ {"year": 2026, "place": "韓国", "region": "韓国", "lat": 37.5, "lng": 127, "img": "assets/trip-korea-2026/001.jpg", "photos": ["assets/trip-korea-2026/001.jpg", "assets/trip-korea-2026/002.jpg", "assets/trip-korea-2026/003.jpg", "assets/trip-korea-2026/004.jpg", "assets/trip-korea-2026/005.jpg", "assets/trip-korea-2026/006.jpg"], "times": ["2026-07-18T19:29+09:00", "2026-07-18T19:42+09:00", "2026-07-19T09:34+09:00", "2026-07-19T21:19+09:00", "2026-07-19T23:01+09:00", "2026-07-20T09:37+09:00"]},
  {year:2022,place:'北海道',region:'日本',lat:43.5,lng:142.0,img:'assets/hokkaido-2022/04.jpg',photos:['assets/hokkaido-2022/01.jpg','assets/hokkaido-2022/02.jpg','assets/hokkaido-2022/03.jpg','assets/hokkaido-2022/04.jpg']},
  {year:2025,place:'大阪・万博',region:'日本',lat:34.69,lng:135.50,img:'assets/expo-2025/expo-01.jpg',photos:['assets/expo-2025/expo-01.jpg','assets/expo-2025/expo-02.jpg','assets/expo-2025/expo-03.jpg']},
 ];
@@ -250,7 +264,7 @@ const mapEl=document.getElementById('map'),cards=document.getElementById('cards'
 let map=null,selected='all',bubbleCandidates=[],bubbleGeneration=0,bubbleTimer=null,photoTimer=null,lastBubbleTime=0;
 const bubbleMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const bubbleLayer=document.getElementById('bubble-layer');
-const bubbleAngles=[-2.85,-2.15,-1.4,-.55,.1,.8,1.65,2.5];
+const bubbleSlots=[{x:.04,y:.12},{x:.33,y:.04},{x:.66,y:.09},{x:.95,y:.16},{x:.16,y:.4},{x:.43,y:.31},{x:.73,y:.38},{x:.96,y:.53},{x:.04,y:.71},{x:.3,y:.8},{x:.58,y:.68},{x:.87,y:.84}];
 const bubbleLines=bubbleLayer.querySelector('.bubble-lines');
 let bubbleFrame=0;
 const bubbles=new Map();
@@ -276,7 +290,7 @@ function rotateBubble(){
 }
 function resetBubbles(visible){
  bubbleGeneration++;clearInterval(bubbleTimer);clearInterval(photoTimer);cancelAnimationFrame(bubbleFrame);lastBubbleTime=0;bubbles.forEach(item=>item.button.remove());bubbleLines.replaceChildren();bubbles.clear();bubbleCandidates=visible.filter(t=>Number.isFinite(t.lat)&&Number.isFinite(t.lng));
- const eligible=bubbleCandidates.filter(t=>map?.isVisible(t));const shuffled=eligible.sort(()=>Math.random()-.5);shuffled.slice(0,8).forEach((t,slot)=>makeBubble(t,slot,false));
+ const eligible=bubbleCandidates.filter(t=>map?.isVisible(t));const shuffled=eligible.sort(()=>Math.random()-.5);shuffled.slice(0,12).forEach((t,slot)=>makeBubble(t,slot,false));
  positionBubbles();if(!bubbleMotion.matches){bubbleTimer=setInterval(rotateBubble,6000);photoTimer=setInterval(advanceBubblePhotos,2000);animateBubbleLines()}
 }
 function advanceBubblePhotos(){
@@ -298,12 +312,11 @@ function positionBubbles(){
   const {button,slot,line,dot,trip}=record,point=map.project(trip);
   const onScreen=map.isVisible(trip)&&point&&point[0]>=0&&point[0]<=width&&point[1]>=0&&point[1]<=height;
   button.hidden=!onScreen;line.style.display=dot.style.display=onScreen?'':'none';if(!onScreen)return;
-  const size=button.offsetWidth,ratio=size/102,t=now/1000;
-  const angle=bubbleAngles[slot]+(bubbleMotion.matches?0:.48*Math.sin(t*.38+slot*1.4));
-  const reach=(160+(bubbleMotion.matches?0:32*Math.sin(t*.55+slot*2)))*ratio;
-  const maxX=Math.max(5,width-size-5),maxY=Math.max(5,height-size-85);
-  const targetX=Math.max(5,Math.min(maxX,point[0]+Math.cos(angle)*reach-size/2));
-  const targetY=Math.max(5,Math.min(maxY,point[1]+Math.sin(angle)*reach-size/2));
+  const size=button.offsetWidth,t=now/1000,grid=bubbleSlots[slot];
+  const maxX=Math.max(5,width-size-5),maxY=Math.max(5,height-size-75);
+  const driftX=bubbleMotion.matches?0:.10*Math.sin(t*.42+slot*1.7),driftY=bubbleMotion.matches?0:.11*Math.sin(t*.36+slot*2.1);
+  const targetX=Math.max(5,Math.min(maxX,5+maxX*(grid.x+driftX)));
+  const targetY=Math.max(5,Math.min(maxY,5+maxY*(grid.y+driftY)));
   const pinned=button.matches(':hover')||button.contains(document.activeElement);
   if(record.x===undefined){record.x=targetX;record.y=targetY}
   if(!bubbleMotion.matches&&!pinned&&dt){
@@ -314,17 +327,6 @@ function positionBubbles(){
   record.x=Math.max(5,Math.min(maxX,record.x));record.y=Math.max(5,Math.min(maxY,record.y));
   active.push({record,point,size,maxX,maxY,pinned});
  });
- // Resolve overlap and exchange velocity along the collision normal.
- for(let pass=0;pass<4;pass++)for(let i=0;i<active.length;i++)for(let j=i+1;j<active.length;j++){
-  const a=active[i],b=active[j],A=a.record,B=b.record;
-  let dx=(B.x+b.size/2)-(A.x+a.size/2),dy=(B.y+b.size/2)-(A.y+a.size/2),d=Math.hypot(dx,dy);
-  const minimum=(a.size+b.size)/2+2;if(d>=minimum)continue;
-  if(d<.001){dx=1;dy=0;d=1}const nx=dx/d,ny=dy/d,overlap=minimum-d;
-  const wa=a.pinned?0:(b.pinned?1:.5),wb=b.pinned?0:(a.pinned?1:.5);
-  A.x=Math.max(5,Math.min(a.maxX,A.x-nx*overlap*wa));A.y=Math.max(5,Math.min(a.maxY,A.y-ny*overlap*wa));
-  B.x=Math.max(5,Math.min(b.maxX,B.x+nx*overlap*wb));B.y=Math.max(5,Math.min(b.maxY,B.y+ny*overlap*wb));
-  if(pass===0&&!bubbleMotion.matches){const relative=(B.vx-A.vx)*nx+(B.vy-A.vy)*ny;if(relative<0){const impulse=-1.7*relative/(wa+wb||1);A.vx-=impulse*nx*wa;A.vy-=impulse*ny*wa;B.vx+=impulse*nx*wb;B.vy+=impulse*ny*wb}}
- }
  active.forEach(({record,point,size})=>{
   const {button,line,dot}=record;button.style.left=record.x+'px';button.style.top=record.y+'px';
   const cx=record.x+size/2,cy=record.y+size/2,dx=point[0]-cx,dy=point[1]-cy,distance=Math.hypot(dx,dy),radius=size/2,factor=distance>radius?radius/distance:1;
@@ -339,18 +341,23 @@ function setupGlobe(){
  const svg=d3.select(mapEl).append('svg').attr('class','globe-svg').attr('role','img').attr('aria-label','ドラッグで回転できる地球儀');
  const defs=svg.append('defs');const gradient=defs.append('radialGradient').attr('id','ocean-gradient').attr('cx','35%').attr('cy','28%').attr('r','70%');
  gradient.append('stop').attr('offset','0%').attr('stop-color','#b4d8e7');gradient.append('stop').attr('offset','48%').attr('stop-color','#51819f');gradient.append('stop').attr('offset','100%').attr('stop-color','#1a385c');
- const projection=d3.geoOrthographic().rotate([-138,-36]).clipAngle(90);const path=d3.geoPath(projection);
+ let projection=d3.geoOrthographic().rotate([-138,-36]).clipAngle(90),mode='globe',japanFeature=null,panX=0,panY=0;const path=d3.geoPath().projection(projection);
  const ocean=svg.append('path').attr('class','globe-ocean').datum({type:'Sphere'});const graticule=svg.append('path').attr('class','globe-graticule').datum(d3.geoGraticule10());const land=svg.append('path').attr('class','globe-land');const borders=svg.append('path').attr('class','globe-border');
  let zoom=1;function draw(){ocean.attr('d',path);graticule.attr('d',path);land.attr('d',path);borders.attr('d',path);positionBubbles()}
- function resize(){const width=mapEl.clientWidth,height=mapEl.clientHeight;svg.attr('viewBox',`0 0 ${width} ${height}`);projection.translate([width/2,height/2]).scale(Math.min(width,height)*.42*zoom);draw()}
+ function resize(){const width=mapEl.clientWidth,height=mapEl.clientHeight;svg.attr('viewBox',`0 0 ${width} ${height}`);
+  if(mode==='japan'&&japanFeature){projection=d3.geoMercator().fitExtent([[width*.08,height*.08],[width*.92,height*.89]],{type:'MultiPoint',coordinates:[[122.5,24],[146.5,46]]});const base=projection.translate();projection.scale(projection.scale()*zoom).translate([width/2+(base[0]-width/2)*zoom+panX,height/2+(base[1]-height/2)*zoom+panY]);path.projection(projection)}
+  else projection.translate([width/2,height/2]).scale(Math.min(width,height)*.42*zoom);
+  draw()}
+ function showGlobe(){mode='globe';projection=d3.geoOrthographic().rotate([-138,-36]).clipAngle(90);path.projection(projection);zoom=1;panX=panY=0;document.getElementById('map-title').textContent='地球儀';mapEl.setAttribute('aria-label','回転できる地球儀');svg.attr('aria-label','ドラッグで回転できる地球儀');resize();resetBubbles(bubbleCandidates)}
+ function showJapan(){if(!japanFeature)return;mode='japan';zoom=1;panX=panY=0;document.getElementById('map-title').textContent='日本地図';mapEl.setAttribute('aria-label','移動できる日本地図');svg.attr('aria-label','ドラッグで移動できる日本地図');resize();resetBubbles(bubbleCandidates)}
  function setZoom(value){zoom=Math.max(.7,Math.min(3.4,value));resize()}
- svg.call(d3.drag().on('drag',event=>{const r=projection.rotate();projection.rotate([r[0]+event.dx*.35,r[1]-event.dy*.35,r[2]]);draw()}).on('end',()=>{if(!bubbleCandidates.some(t=>bubbles.has(t.index)&&map.isVisible(t)))resetBubbles(bubbleCandidates)}));
+ svg.call(d3.drag().on('drag',event=>{if(mode==='japan'){panX+=event.dx;panY+=event.dy;resize()}else{const r=projection.rotate();projection.rotate([r[0]+event.dx*.35,r[1]-event.dy*.35,r[2]]);draw()}}).on('end',()=>{if(!bubbleCandidates.some(t=>bubbles.has(t.index)&&map.isVisible(t)))resetBubbles(bubbleCandidates)}));
  svg.on('wheel',event=>{event.preventDefault();setZoom(zoom*Math.exp(-event.deltaY*.001))},{passive:false});
  document.getElementById('globe-in').addEventListener('click',()=>setZoom(zoom*1.25));document.getElementById('globe-out').addEventListener('click',()=>setZoom(zoom/1.25));
- document.getElementById('japan').addEventListener('click',()=>{projection.rotate([-138,-36]);zoom=1.6;resize();resetBubbles(bubbleCandidates)});document.getElementById('world').addEventListener('click',()=>{projection.rotate([-138,-36]);zoom=1;resize();resetBubbles(bubbleCandidates)});
+ document.getElementById('japan').addEventListener('click',showJapan);document.getElementById('world').addEventListener('click',showGlobe);
  new ResizeObserver(resize).observe(mapEl);resize();
- fetch('assets/globe/countries-110m.json').then(response=>{if(!response.ok)throw Error('Geography unavailable');return response.json()}).then(data=>{land.datum(topojson.feature(data,data.objects.land));borders.datum(topojson.mesh(data,data.objects.countries,(a,b)=>a!==b));draw()}).catch(()=>{document.getElementById('map-error').style.display='block'});
- return {resize,project:t=>projection([t.lng,t.lat]),isVisible:t=>{const center=projection.invert(projection.translate());return d3.geoDistance(center,[t.lng,t.lat])<Math.PI/2}};
+ fetch('assets/globe/countries-110m.json').then(response=>{if(!response.ok)throw Error('Geography unavailable');return response.json()}).then(data=>{land.datum(topojson.feature(data,data.objects.land));borders.datum(topojson.mesh(data,data.objects.countries,(a,b)=>a!==b));const country=data.objects.countries.geometries.find(c=>String(c.id)==='392');japanFeature=topojson.feature(data,country);draw()}).catch(()=>{document.getElementById('map-error').style.display='block'});
+ return {resize,project:t=>projection([t.lng,t.lat]),isVisible:t=>{if(mode==='japan'){const p=projection([t.lng,t.lat]);return !!p&&p[0]>=0&&p[0]<=mapEl.clientWidth&&p[1]>=0&&p[1]<=mapEl.clientHeight}const center=projection.invert(projection.translate());return d3.geoDistance(center,[t.lng,t.lat])<Math.PI/2}};
 }
 try{map=setupGlobe()}catch(error){document.getElementById('map-error').style.display='block'}
 
@@ -386,9 +393,8 @@ function setPhotoTime(t){
  cancelAnimationFrame(clockFrame);
  const raw=t.times?.[viewerIndex];
  const target=raw?new Date(raw):null;
- const localFormatter=new Intl.DateTimeFormat('ja-JP',{timeZone:t.region==='フィリピン'?'Asia/Manila':'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
- viewerClockLabel.textContent=target?(t.region==='フィリピン'?'撮影日時（現地時間）':'撮影日時（日本時間）'):'撮影年（時刻は未登録）';
- viewerClock.textContent=target?localFormatter.format(target):t.year+'年';
+ viewerClockLabel.textContent=target?'撮影日時（記録された時刻）':'撮影年（時刻は未登録）';
+ viewerClock.textContent=target?raw.slice(0,16).replace('T',' ').replaceAll('-','/'):t.year+'年';
  clock.textContent=target?japanTime.format(target):t.year+'年';
  for(const element of [viewerClock,clock]){
   element.getAnimations().forEach(animation=>animation.cancel());
